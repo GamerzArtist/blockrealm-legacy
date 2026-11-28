@@ -1,0 +1,32 @@
+name: Frontier full Wildlight launcher
+on:
+  push:
+    branches: ['frontier/full-wildlight-launcher']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python frontier/launcher/qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Frontier-launcher-QA
+          path: launcher-qa/
+          if-no-files-found: warn
+      - name: Publish standalone full browser game
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp frontier/launcher/index.html BlockRealm-Frontier.html
+          gh release create frontier-launcher-preview BlockRealm-Frontier.html --target "$GITHUB_SHA" --prerelease --title "BlockRealm Frontier — full Wildlight browser launcher" --notes "The original complete Wildlight browser implementation with a new launcher, local profiles and world management. This is the standalone offline HTML game, NOT a native Android APK. The previous native Creative preview is not feature-equivalent."

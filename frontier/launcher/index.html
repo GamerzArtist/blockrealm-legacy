@@ -48,7 +48,7 @@ body{font-family:ui-monospace,Consolas,monospace}button,input,select{border-radi
 #front.frontier-shell.echo-ingame .screen.wide,#front.frontier-shell.echo-ingame .screen:not(.wide){border-radius:2px!important;background:#222620ed;border:2px solid #a0a293;box-shadow:inset 0 2px #ffffff20,0 5px 30px #0007;padding:20px;max-width:650px}#front.frontier-shell.echo-ingame .screen h2{font-family:ui-monospace,Consolas,monospace;letter-spacing:-.04em;text-shadow:2px 2px #000}#front.frontier-shell.echo-ingame .screen button:not(.echo-trigger){font-family:ui-monospace,Consolas,monospace;border-radius:2px!important;border:2px solid #171a16;box-shadow:inset 0 2px #ffffff26,inset 0 -2px #0005}#front.frontier-shell.echo-ingame .screen button.primary{background:#709e4d;color:#fff;box-shadow:inset 0 2px #b4d38a,inset 0 -2px #3b562a}#front.frontier-shell.echo-ingame .echo-select .echo-trigger,#front.frontier-shell.echo-ingame .echo-options{border-radius:2px!important}
 @media(prefers-reduced-motion:reduce){#front.frontier-shell *, .echo-options,#echo-boss .echo-hp i{animation:none!important;transition:none!important}}
 </style>
-</head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">BLOCKREALM / FRONTIER</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
+<style id="armory-shell">#front.frontier-shell:not(.echo-ingame){background:radial-gradient(ellipse at 82% 10%,#363b4a55,transparent 40%),radial-gradient(ellipse at 15% 75%,#1f334344,transparent 45%),#101116!important;backdrop-filter:none!important}#front.frontier-shell:not(.echo-ingame)::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:radial-gradient(#a5afc0 0.65px,transparent .65px);background-size:24px 24px;mask-image:linear-gradient(145deg,black,transparent 68%)}#front.frontier-shell .fr-hero{background:radial-gradient(ellipse at 95% 0%,#42495d60,transparent 60%),linear-gradient(150deg,#20232d,#14161d)!important;border:1px solid #ffffff15;border-radius:28px!important;box-shadow:0 18px 60px #0003}#front.frontier-shell .fr-side{background:#17191f!important;border-color:#ffffff12!important}#front.frontier-shell .fr-chip{background:#262a34!important;border-color:#ffffff16!important;color:#c9cbd4!important}#front.frontier-shell .fr-nav{background:#1b1d25f5!important;border-color:#ffffff15!important}#front.frontier-shell .fr-kicker{color:#9babbf!important}#front.frontier-shell button.primary{background:#e7eaf2!important;color:#171a22!important;border-color:#ffffff80!important;box-shadow:none!important}#front.frontier-shell .fr-hero h1{color:#edf0f7!important;letter-spacing:-.065em!important}#front.frontier-shell .fr-hero-top{margin-bottom:20px!important}#front.frontier-shell .screen{animation:armory-reveal .32s cubic-bezier(.22,.75,.2,1)}@keyframes armory-reveal{from{opacity:0;transform:translateY(9px) scale(.99);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}@media(prefers-reduced-motion:reduce){#front.frontier-shell .screen{animation:none!important}}</style></head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">BLOCKREALM / FRONTIER</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
 <div id="front" class="overlay phase-menu">
   <div class="front-shell">
     <div class="front-top"><span>VOXELFORGE</span><span>WILDLIGHT / 0.3</span></div>
@@ -2024,7 +2024,7 @@ function mineStep() {
     }
     let mob = entities.hit(p);
     if (mob && (!target || mob.dist < target.dist)) {
-        if (clock - hitTime > .45) {
+        if (clock - hitTime > (I[inv.held()?.id]?.delay||.45)) {
             entities.attack(mob.e, p);
             hitTime = clock;
         }
@@ -4182,7 +4182,6 @@ class Engine {
                 p.yaw += dt * .028;
                 p.pitch = -.24 + Math.sin(clock * .08) * .035;
             }
-            renderer.render(world, p, entities, clock, null, 0);
             return;
         }
         if (active && !loading && !death) {
@@ -4324,7 +4323,7 @@ class FrontierLauncher {
         }shell.append(nav);this.nav=nav;
         const splash=$('screen-splash');splash.innerHTML=`<div class="fr-splash-content"><div class="fr-splash-logo">${frLogo}</div><div class="fr-kicker">Wildlight engine · Frontier launcher</div><h1>BlockRealm</h1><p id="splashline" class="splashline">The world is yours to shape.</p><button id="continue" class="primary">Enter the realm</button><p class="fr-version">Original procedural sandbox · Offline</p></div>`;
         $('continue').onclick=()=>{audio.start();audio.play('ui');this.menus.launcher();};
-        const home=$('screen-launcher');home.innerHTML=`<div class="fr-home-grid"><div class="fr-hero"><div class="fr-hero-top"><span class="fr-chip">WILDLIGHT / FULL EDITION</span><span class="fr-chip">LIVE WORLD</span></div><div class="fr-kicker">Your next adventure</div><h1>Beyond the<br>first horizon.</h1><p class="fr-subtitle" id="fr-greeting">A world without a prescribed path.</p><div class="fr-hero-actions"><button id="fr-continue" class="primary fr-action">${frIcon('play')}<span>Play</span></button><button id="worldlist" class="fr-action">${frIcon('worlds')} Worlds</button></div></div><aside class="fr-side"><div class="fr-section-head"><h3>Recent worlds</h3><span id="fr-worldcount">Loading</span></div><div id="fr-recent" class="fr-recent" aria-live="polite"></div><button id="fr-new" class="fr-action">${frIcon('plus')} New world</button></aside></div><div class="fr-status"><span id="fr-buildstatus">Checking engine…</span><span><b>WILDLIGHT</b> · Local saves</span></div>`;
+        const home=$('screen-launcher');home.innerHTML=`<div class="fr-home-grid"><div class="fr-hero"><div class="fr-hero-top"><span class="fr-chip">WILDLIGHT / FULL EDITION</span><span class="fr-chip">ARMORY</span></div><div class="fr-kicker">Your next adventure</div><h1>Beyond the<br>first horizon.</h1><p class="fr-subtitle" id="fr-greeting">A world without a prescribed path.</p><div class="fr-hero-actions"><button id="fr-continue" class="primary fr-action">${frIcon('play')}<span>Play</span></button><button id="worldlist" class="fr-action">${frIcon('worlds')} Worlds</button></div></div><aside class="fr-side"><div class="fr-section-head"><h3>Recent worlds</h3><span id="fr-worldcount">Loading</span></div><div id="fr-recent" class="fr-recent" aria-live="polite"></div><button id="fr-new" class="fr-action">${frIcon('plus')} New world</button></aside></div><div class="fr-status"><span id="fr-buildstatus">Checking engine…</span><span><b>WILDLIGHT</b> · Local saves</span></div>`;
         $('worldlist').onclick=()=>this.menus.show('worlds',true);$('fr-new').onclick=()=>this.create();$('fr-continue').onclick=()=>this.continue();
         const ws=$('screen-worlds'),toolbar=this.node('div','fr-world-toolbar');toolbar.innerHTML='<input id="fr-search" type="search" placeholder="Search worlds" aria-label="Search worlds"><select id="fr-modefilter" aria-label="Filter game mode"><option value="all">All modes</option><option value="survival">Survival</option><option value="creative">Creative</option><option value="hardcore">Hardcore</option><option value="spectator">Spectator</option></select>';
         ws.insertBefore(toolbar,$('worldcards'));$('fr-search').oninput=()=>this.filter();$('fr-modefilter').onchange=()=>this.filter();
@@ -4407,6 +4406,163 @@ function tickEchoEncounter(){
 }
 function updateEchoHUD(){const el=$('echo-boss');if(!el)return;const b=world.dim==='echo'&&entities.list.find(e=>e.type===12&&e.hp>0);el.classList.toggle('hidden',!b);if(!b)return;el.dataset.warn=String(b.echoWindup>0);el.querySelector('i').style.width=clamp(b.hp/120*100,0,100)+'%';el.querySelector('.echo-status').textContent=b.echoWindup>0?'SHIELD UP · MOVE OUT OF THE MARKED RING':`PHASE ${b.echoPhase||1} · CORE EXPOSED`;}
 
+
+// === Frontier Armory: equipment, species geometry and accessible camera controls ===
+const ARMORY=[
+ {id:131,name:'Iron spear',color:'#cdd6dc',tier:3,type:'spear',dur:220,reach:5.5,damage:7,delay:.65},
+ {id:132,name:'Longbow',color:'#bda17c',tier:2,type:'bow',dur:260,delay:.9},
+ {id:133,name:'Arrow',color:'#c5bfb0'},
+ {id:134,name:'Iron shield',color:'#b6c7d1',tier:3,type:'shield',dur:300},
+ {id:135,name:'Echo hammer',color:'#74dcd0',tier:4,type:'hammer',dur:640,reach:3.6,damage:12,delay:1.05},
+ {id:136,name:'Crystal dagger',color:'#81decc',tier:4,type:'dagger',dur:400,reach:2.8,damage:6,delay:.32}
+];
+for(const item of ARMORY){ITEM.push(item);I[item.id]=item;}
+recipes.push(['Iron spear',131,1,[[108,2],[100,2]],21],['Longbow',132,1,[[100,3],[121,2]],21],['Arrows',133,8,[[100,2],[120,1]],21],['Iron shield',134,1,[[7,5],[108,2]],21],['Echo hammer',135,1,[[110,4],[122,2],[100,2]],21],['Crystal dagger',136,1,[[110,1],[100,1]],21]);
+const armoryIcon=icon;
+icon=function(id){
+ if(!ARMORY.some(i=>i.id===id))return armoryIcon(id);
+ const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
+ const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ g.translate(16,16);g.rotate(Math.PI/4);g.translate(-16,-16);
+ if(id===134){rect(8,5,16,22,'#202b32');rect(9,6,14,18,'#9eabb1');rect(11,8,10,14,'#68523b');rect(14,7,4,17,'#d9e1dc');rect(12,24,8,3,'#9eabb1');}
+ else if(id===132){rect(15,3,3,26,'#d5b991');rect(12,5,3,4,'#bc9763');rect(9,9,3,14,'#997044');rect(12,23,3,4,'#bc9763');rect(17,5,1,22,'#dcd9c2');}
+ else{rect(14,13,4,16,'#59432e');rect(15,13,2,15,'#ad8253');rect(11,10,10,4,'#48545b');rect(13,2,6,10,I[id].color);if(id===135){rect(5,3,22,11,'#263c40');rect(6,4,20,8,'#74dcd0');rect(10,5,12,2,'#d2fff2');}if(id===133){rect(15,3,2,24,'#a58660');rect(12,2,8,5,'#c5bfb0');rect(12,24,8,4,'#e1dfce');}}
+ return c;
+};
+const oldHeldGeometry=heldGeometry;
+heldGeometry=function(out,m,id){
+ const item=I[id];if(!ARMORY.some(i=>i.id===id))return oldHeldGeometry(out,m,id);
+ const box=(x,y,z,w,h,d,mat)=>rigBox(out,m,x,y,z,w,h,d,mat);
+ if(id===134){box(0,-.1,-.07,.52,.67,.1,7);box(0,-.1,-.14,.55,.065,.14,60);box(0,.49,-.14,.55,.065,.14,60);box(-.24,-.04,-.14,.065,.53,.1,60);box(.24,-.04,-.14,.065,.53,.1,60);box(0,.12,-.16,.18,.18,.12,60);return;}
+ if(id===132){for(let j=0;j<7;j++){const a=-1.1+j*2.2/6;box(Math.cos(a)*.29,Math.sin(a)*.54+.18,0,.07,.16,.08,5);}box(.12,-.33,0,.014,1.02,.014,57);return;}
+ const r=mul(m,rotation(0,0,-.32));
+ rigBox(out,r,0,-.17,0,.065,id===131?1.0:.51,.065,5);
+ if(id===131||id===133){rigBox(out,r,0,id===131?.78:.34,0,.11,.24,.055,60);rigBox(out,r,0,id===131?1.0:.54,0,.055,.08,.04,60);}
+ if(id===135){rigBox(out,r,0,.29,0,.62,.28,.24,65);rigBox(out,r,0,.32,-.14,.43,.18,.09,14);rigBox(out,r,-.29,.29,0,.09,.28,.25,63);rigBox(out,r,.29,.29,0,.09,.28,.25,63);}
+ if(id===136){rigBox(out,r,0,.18,0,.085,.25,.045,14);rigBox(out,r,0,.14,0,.22,.055,.08,60);}
+};
+const armoryPlayerRig=playerRig;
+playerRig=function(){
+ const rig=armoryPlayerRig(), get=n=>rig.bones.find(b=>b.name===n);
+ get('head').parts.push([0,.105,-.223,.11,.035,.018,55],[0,.25,.02,.46,.14,.46,55],[-.225,.08,0,.045,.16,.10,56],[.225,.08,0,.045,.16,.10,56]);
+ get('body').parts.push([0,.04,-.153,.47,.08,.04,62],[0,.10,-.17,.12,.13,.055,60],[0,.45,-.155,.30,.10,.025,58]);
+ for(const side of ['R','L'])get('arm'+side).parts.push([0,-.48,0,.205,.065,.225,62],[side==='R'?-.09:.09,-.59,-.02,.055,.09,.09,56]);
+ return rig;
+};
+const armoryBody=AnimationSystem.prototype.body;
+AnimationSystem.prototype.body=function(out){armoryBody.call(this,out);if(inv.offhand&&this.rig.matrices.armL)heldGeometry(out,mul(this.rig.matrices.armL,translation(0,-.65,-.14)),inv.offhand.id);};
+const armoryHand=AnimationSystem.prototype.hand;
+AnimationSystem.prototype.hand=function(out){
+ armoryHand.call(this,out);
+ // Add articulated palm/thumb, a distinct sleeve cuff and a bent wrist.
+ const equip=(1-Ease.overshoot(this.equip))*.45,phase=this.player.actionTime,action=this.player.action;
+ const swing=action?Math.sin(clamp(phase/CLIPS[action].duration,0,1)*Math.PI):0;
+ const tool=I[inv.held()?.id]?.type,arc=tool==='sword'?1.45:tool==='axe'?.95:tool==='shovel'?.6:1;
+ const pose=this.lastPose.armR||[0,0,0],m=mul(translation(.50+(settings.bobbing?this.bob:0),-.55-equip-this.land+(action==='eat'?swing*.24:0),-.91+swing*.13),rotation(-.45+pose[0]*.35*arc,-.28+swing*.4*arc,.22+pose[2]*.35+(tool==='sword'?swing*.45:0)));
+ rigBox(out,m,0,.02,0,.215,.05,.225,62);rigBox(out,m,-.115,.085,-.035,.075,.125,.11,56);rigBox(out,m,0,.21,-.035,.18,.055,.15,56);
+ if(guardActive()&&inv.offhand?.id===134){const q=mul(translation(-.18,-.50,-.78),rotation(-.12,.06,-.08));heldGeometry(out,q,134);}
+};
+const defaultRig=legacyMobRig;
+legacyMobRig=function(type){
+ if(mobRigs.has(type))return mobRigs.get(type);
+ if(type===12)return defaultRig(type);
+ const h=MOB[type][2],id=MOB[type][1],b=[];
+ const bone=(name,parent,pivot,parts)=>b.push(new Bone(name,parent,pivot,parts));
+ if(type===3){
+   bone('body',null,[0,.22,0],[[0,0,0,.34,.27,.47,57],[0,.08,-.20,.22,.16,.18,57]]);
+   bone('head','body',[0,.21,.20],[[0,0,0,.24,.22,.23,57],[0,.06,.17,.13,.09,.15,13],[-.087,.14,.118,.035,.04,.012,62],[.087,.14,.118,.035,.04,.012,62],[0,.005,.13,.08,.09,.05,26]]);
+   for(const side of [-1,1]){bone(side<0?'wingL':'wingR','body',[side*.19,.12,0],[[side*.08,-.08,0,.11,.18,.34,57]]);bone(side<0?'legL':'legR',null,[side*.085,.22,0],[[0,-.20,0,.04,.20,.05,13],[0,-.22,.05,.07,.035,.14,13]]);}
+ }else if(type===7){
+   bone('body',null,[0,.20,0],[[0,0,-.18,.76,.36,.80,62],[0,.06,.40,.49,.24,.44,62]]);
+   bone('head','body',[0,.12,.56],[[-.16,0,.02,.12,.10,.10,26],[.16,0,.02,.12,.10,.10,26],[0,-.08,.13,.35,.11,.13,55]]);
+   for(let i=0;i<4;i++)for(const side of [-1,1]){let n='leg'+i+(side<0?'L':'R'),z=-.49+i*.29;bone(n,'body',[side*.34,.12,z],[[side*.24,-.02,0,.48,.075,.075,62],[side*.48,-.21,0,.075,.24,.075,62]]);}
+ }else if(type<3){
+   const wool=type===2,boar=type===1;
+   bone('body',null,[0,h*.34,0],[[0,0,0,boar?.65:.76,h*.49,boar?.95:1.12,id],[0,.02,.10,.65,h*.27,.78,wool?57:55],[0,h*.43,-.05,.69,.10,.78,wool?57:id]]);
+   bone('head','body',[0,h*.32,.52],[[0,0,0,boar?.45:.43,h*.32,.43,id],[0,.01,.28,.32,.16,.23,boar?56:55],[-.14,.16,.225,.045,.045,.025,62],[.14,.16,.225,.045,.045,.025,62],[-.25,.25,0,.14,.10,.17,boar?55:57],[.25,.25,0,.14,.10,.17,boar?55:57]]);
+   if(type===0){b[1].parts.push([-.25,.31,0,.08,.20,.12,57],[.25,.31,0,.08,.20,.12,57]);}
+   if(boar)b[1].parts.push([-.17,-.02,.34,.055,.16,.06,57],[.17,-.02,.34,.055,.16,.06,57]);
+   if(wool){for(let z of [-.35,0,.35])b[0].parts.push([-.34,.18,z,.14,.30,.29,57],[.34,.18,z,.14,.30,.29,57]);}
+   for(const [i,x,z] of [[0,-.25,-.37],[1,.25,-.37],[2,-.25,.37],[3,.25,.37]])bone('leg'+i,'body',[x,0,z],[[0,-h*.28,0,.15,h*.28,.16,id],[0,-h*.34,.02,.18,h*.085,.21,62]]);
+   bone('tail','body',[0,.25,-.55],[[0,-.05,-.13,.09,.1,.28,id]]);
+ }else if(type===10||type===11){
+   const dragon=type===10;
+   bone('body',null,[0,dragon?1.0:.85,0],[[0,0,0,dragon?.85:.64,dragon?.70:.8,dragon?1.65:.5,id],[0,.09,.12,.51,.30,.50,dragon?65:64]]);
+   bone('head','body',[0,.4,dragon?.94:.0],[[0,0,0,.52,.43,.62,id],[0,.05,.40,.44,.18,.28,dragon?65:64],[-.18,.22,.32,.12,.07,.04,14],[.18,.22,.32,.12,.07,.04,14],[-.19,.40,-.18,.09,.20,.20,63],[.19,.40,-.18,.09,.20,.20,63]]);
+   for(const side of [-1,1]){let n=side<0?'wingL':'wingR';bone(n,'body',[side*.44,.44,0],[[side*.51,0,0,1.03,.1,.7,id],[side*1.18,-.015,-.15,.48,.07,1.05,63],[side*.62,.02,-.46,.10,.12,.6,55]]);bone(n+'Tip',n,[side*1.3,0,-.2],[[side*.40,0,-.13,.8,.06,.67,id]]);}
+   bone('tail','body',[0,.1,-.78],[[0,0,-.35,.23,.22,.72,id]]);bone('tailTip','tail',[0,0,-.67],[[0,.03,-.30,.14,.14,.65,63]]);
+ }else {
+   const archer=type===5,bomber=type===6,brute=type===9,walker=type===8;
+   const width=brute?.91:archer?.41:bomber?.50:.57;
+   bone('body',null,[0,h*.38,0],[[0,0,0,width,h*.40,archer?.23:.42,id],[0,.09,.02,width*.83,.10,.44,archer?57:55]]);
+   if(archer)for(let n=0;n<3;n++)b[0].parts.push([0,.12+n*.13,.155,.43,.065,.08,57]);
+   if(brute)b[0].parts.push([0,.25,.22,.44,.40,.13,64],[0,.39,.30,.24,.16,.08,13]);
+   bone('head','body',[0,h*.40,0],[[0,0,0,bomber?.52:.43,h*.23,.47,id],[-.12,.15,.244,.09,.07,.025,walker?14:62],[.12,.15,.244,.09,.07,.025,walker?14:62],[0,.05,.24,bomber?.23:.15,.08,.025,62]]);
+   for(const side of [-1,1]){const n=side<0?'L':'R';bone('leg'+n,null,[side*width*.25,h*.38,0],[[0,-h*.34,0,archer?.12:.20,h*.34,.20,id],[0,-h*.38,.055,.23,h*.08,.30,62]]);
+   if(!bomber)bone('arm'+n,'body',[side*(width/2+.13),h*.34,0],[[0,-h*.31,0,brute?.30:archer?.105:.18,h*.32,.20,id],[0,-h*.41,.025,.20,h*.10,.23,brute?64:57]]);}
+   if(bomber){for(const x of [-.24,.24])for(const z of [-.20,.20])bone('foot'+x+':'+z,'body',[x,0,z],[[0,-h*.38,0,.18,h*.38,.18,id]]);}
+ }
+ const rig=new Rig(b);mobRigs.set(type,rig);return rig;
+};
+const oldRigEvaluate=Rig.prototype.evaluate;
+Rig.prototype.evaluate=function(root,pose,offsets={}){
+ const t=typeof clock==='number'?clock:0,extended={...pose};
+ for(const b of this.bones){if(/^leg[0-3][LR]$/.test(b.name)){const n=Number(b.name[3]);extended[b.name]=[(pose['leg'+n]?.[0]||0)*(b.name.endsWith('L')?1:-1)*.55,0,0];}
+ if(b.name==='tail')extended[b.name]=[0,Math.sin(t*3)*.22,0];if(b.name==='tailTip')extended[b.name]=[0,Math.sin(t*3-.7)*.32,0];if(b.name.endsWith('Tip')&&b.name.startsWith('wing'))extended[b.name]=[0,0,Math.sin(t*5-.6)*.3];}
+ return oldRigEvaluate.call(this,root,extended,offsets);
+};
+let combatReady=0,guardUntil=0,arrows=[];
+function guardActive(){return !!inv?.offhand&&inv.offhand.id===134&&clock<guardUntil;}
+function swapHands(){if(!active||p.mode==='spectator')return;[inv.slots[inv.selected],inv.offhand]=[inv.offhand||null,inv.held()];ui.refresh();toast('Hands swapped');}
+function cycleView(){if(!active)return;engine.perspective=(engine.perspective+1)%3;toast(['First person','Third person · rear','Third person · front'][engine.perspective]);$('arm-view').textContent=['I','III','II'][engine.perspective];}
+const armoryHit=Entities.prototype.hit;
+Entities.prototype.hit=function(player){
+ const item=I[inv.held()?.id],reach=item?.reach||4,o=Physics.eye(player),d=direction(player);let best=null,dist=reach;
+ for(const e of this.list){const v=[e.x-o[0],e.y+MOB[e.type][2]*.55-o[1],e.z-o[2]],t=dot(v,d);if(t<=0||t>=dist||Math.hypot(...v.map((x,i)=>x-d[i]*t))>(e.type===12?1.25:.78))continue;const wall=raycast(world,player,t);if(wall&&wall.dist<t-.08)continue;best=e;dist=t;}
+ return best?{e:best,dist}:null;
+};
+const armoryAttack=Entities.prototype.attack;
+Entities.prototype.attack=function(e,player){
+ if(!e||e.hp<=0||player.mode==='spectator'||clock<combatReady)return;
+ const item=I[inv.held()?.id];combatReady=clock+(item?.delay||.48);
+ if(e.type===12&&e.echoWindup>0){toast('Shield raised — wait for the pulse');return;}
+ if(item?.type==='bow'){toast('Use to fire your bow');return;}
+ const original=e.hp;armoryAttack.call(this,e,player);
+ if(item?.damage){e.hp=original-item.damage;if(item.type==='hammer'){for(const other of this.list)if(other!==e&&other.hp>0&&!(other.type===12&&other.echoWindup>0)&&Math.hypot(other.x-e.x,other.y-e.y,other.z-e.z)<1.9){other.hp-=Math.ceil(item.damage*.35);other.hurt=.2;}}}
+ ui.refresh();
+};
+function fireArrow(){
+ if(clock<combatReady)return;
+ if(isSurvival(p)&&!inv.remove(133,1)){toast('No arrows');return;}
+ combatReady=clock+.9;const o=Physics.eye(p),d=direction(p);arrows.push({x:o[0]+d[0]*.25,y:o[1]+d[1]*.25,z:o[2]+d[2]*.25,v:d.map(n=>n*25),life:3});
+ if(arrows.length>64)arrows.shift();if(isSurvival(p))inv.wear();engine.swing('attack');audio.play('place');ui.refresh();
+}
+function updateArrows(){
+ for(const a of arrows){a.life-=CFG.TICK;if(a.life<=0)continue;a.v[1]-=9.8*CFG.TICK;const delta=a.v.map(n=>n*CFG.TICK),steps=Math.max(1,Math.ceil(Math.hypot(...delta)/.12));for(let k=0;k<steps;k++){a.x+=delta[0]/steps;a.y+=delta[1]/steps;a.z+=delta[2]/steps;if(solid(world.get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z)))){a.life=0;break;}const e=entities.list.find(e=>e.hp>0&&Math.hypot(a.x-e.x,a.y-e.y-MOB[e.type][2]*.55,a.z-e.z)<(e.type===12?1.1:.65));if(e){if(!(e.type===12&&e.echoWindup>0)){e.hp-=7;e.hurt=.28;entities.burst(e.x,e.y+.5,e.z,MOB[e.type][1],6);}a.life=0;break;}}}
+ arrows=arrows.filter(a=>a.life>0);
+}
+const armoryGeo=Entities.prototype.geometry;
+Entities.prototype.geometry=function(){const out=armoryGeo.call(this);for(const a of arrows){const v=a.v,yaw=Math.atan2(v[0],v[2]),pitch=-Math.atan2(v[1],Math.hypot(v[0],v[2])),m=mul(translation(a.x,a.y,a.z),rotation(pitch,yaw,0));rigBox(out,m,0,0,0,.035,.035,.48,5);rigBox(out,m,0,-.015,.23,.07,.07,.10,60);}return out;};
+const armoryUse=Engine.prototype.use;
+Engine.prototype.use=function(){if(!active||loading||p.mode==='spectator')return;const item=I[inv.held()?.id];if(item?.type==='bow')return fireArrow();if(inv.offhand?.id===134&&(!item||['sword','spear','hammer','dagger','shield'].includes(item.type))){guardUntil=clock+1.1;toast('Guard raised');return;}if(item?.type==='shield'){swapHands();return;}return armoryUse.call(this);};
+const armoryDamage=damage;
+damage=function(n,force=false,source='environment'){
+ if(!force&&source==='mob'&&guardActive()){n*=.28;if(isSurvival(p)){inv.offhand.dur=Math.max(0,(inv.offhand.dur??300)-1);if(!inv.offhand.dur)inv.offhand=null;}audio.play('hit');ui.refresh();}
+ return armoryDamage(n,force,source);
+};
+const armoryTick=Engine.prototype.tick;
+Engine.prototype.tick=function(){armoryTick.call(this);if(!loading&&!death)updateArrows();};
+const armoryEnter=Engine.prototype.enter;
+Engine.prototype.enter=async function(r){arrows=[];guardUntil=0;combatReady=0;return armoryEnter.call(this,r);};
+const armoryDim=changeDim;
+changeDim=function(d){arrows=[];guardUntil=0;return armoryDim(d);};
+function installArmory(){
+ const buttons=$('touchactions');for(const [id,label,fn,title] of [['arm-view','I',cycleView,'Change camera view'],['arm-swap','SWAP',swapHands,'Swap main and off hand'],['arm-guard','GUARD',()=>{if(inv.offhand?.id===134){guardUntil=clock+1.1;toast('Guard raised');}else toast('Equip shield in offhand');},'Raise offhand shield']]){const b=document.createElement('button');b.id=id;b.textContent=label;b.setAttribute('aria-label',title);b.onclick=fn;buttons.append(b);}
+ const pause=document.createElement('button');pause.textContent='Camera · cycle perspective';pause.onclick=()=>{engine.perspective=(engine.perspective+1)%3;toast(['First person','Rear third person','Front third person'][engine.perspective]);};$('screen-pause').querySelector('.menu-buttons').append(pause);
+ const eq=document.createElement('button');eq.id='arm-inv-swap';eq.textContent='Swap main / offhand';eq.onclick=()=>{if(p.mode==='spectator'||pack.stack)return;[inv.slots[inv.selected],inv.offhand]=[inv.offhand||null,inv.held()];ui.refresh();};$('closeinv').before(eq);
+ const css=document.createElement('style');css.textContent='@media(any-pointer:coarse){#touchactions{grid-template-columns:repeat(3, minmax(37px, var(--pocket-button,48px)))!important}#touchactions button{font-size:9px!important;padding:2px!important}#offhand{display:block!important;left:-39px!important}#offhand .slot{width:34px!important;height:34px!important}}';document.head.append(css);
+}
+
 let engine;
 try {
     renderer = new Renderer();
@@ -4439,9 +4595,12 @@ try {
     });
     check('Four modes', () => Object.keys(MODE).length === 4 && isSurvival({ mode: 'hardcore' }) && isImmune({ mode: 'spectator' }));
     check('Echo dimension registry',()=>normDim('echo')==='echo'&&MOB[12][0]==='Echo Sentinel');
+    check('Armory registry and recipes',()=>ARMORY.every(i=>I[i.id]===i&&recipes.some(r=>r[1]===i.id)));
+    check('Distinct creature rigs',()=>new Set([0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>JSON.stringify(legacyMobRig(i).bones))).size===13);
     engine = new Engine();
     engine.menus.frontier = new FrontierLauncher(engine.menus);
     installEchoUI(engine.menus);
+    installArmory();
     engine.menus.frontier.onScreen("splash");
     enhanceSelects();
     $('status').textContent = `${tests.filter(t => t.pass).length}/${tests.length} startup checks passed · WebGL2 · offline`;

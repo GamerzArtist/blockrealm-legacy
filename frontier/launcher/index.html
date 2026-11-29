@@ -35,7 +35,7 @@ body{font-family:ui-monospace,Consolas,monospace}button,input,select{border-radi
 @media(max-height:500px) and (orientation:landscape){#front.frontier-shell .front-shell{padding:58px 4vw 74px}#front.frontier-shell .fr-top{padding:10px 4vw}.fr-brand{font-size:18px}.fr-brand svg{width:28px;height:28px}.fr-hero{min-height:225px;padding:18px;border-radius:23px}.fr-hero-top{top:12px;left:18px}.fr-hero h1{font-size:46px!important}.fr-hero .fr-subtitle{margin:8px 0 12px!important}.fr-side{padding:17px;border-radius:23px;gap:7px}.fr-recent{min-height:50px}.fr-status{margin-top:8px}#front.frontier-shell .fr-nav{bottom:8px}#front.frontier-shell .fr-nav button{min-height:38px;padding:8px 15px}#front.frontier-shell .screen.wide{max-height:calc(100dvh - 132px);padding:17px}.fr-splash-content{margin:0 auto}.fr-splash-logo{width:55px;height:55px;margin-bottom:12px}.fr-splash-content h1{font-size:48px!important}}
 @media(prefers-reduced-motion:reduce){#front.frontier-shell *{animation:none!important;transition:none!important}}
 
-</style></head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">VOXELFORGE / WILDLIGHT</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
+</style><style>#game,#stick,#knob,#touchactions,#touchactions button,#hotbar .slot{touch-action:none;-webkit-user-select:none;user-select:none}#knob{pointer-events:none}@media(any-pointer:coarse){#touch{display:block}} </style></head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">VOXELFORGE / WILDLIGHT</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
 <div id="front" class="overlay phase-menu">
   <div class="front-shell">
     <div class="front-top"><span>VOXELFORGE</span><span>WILDLIGHT / 0.3</span></div>
@@ -3277,8 +3277,16 @@ UI.prototype.meters = function () {
 // This isolates rebindings from physics and makes keyboard and touch equivalent.
 // ============================================================================
 class Input {
-    constructor() { this.down = new Set(); this.lastJump = 0; this.lastForward = 0; this.toggleSprint = false; this.touchSneak=false;this.touchSprint=false; this.look = null; this.stick = null; this.bind(); }
-    clear() { this.down.clear(); keys = {}; mineHeld = false; jumpHeld = false; joy = [0, 0]; this.toggleSprint = false; this.touchSneak=false;this.touchSprint=false;for(const id of ['sneaktouch','sprinttouch'])$(id).setAttribute('aria-pressed','false');this.look=null;this.stick=null; $('knob').style.transform = ''; }
+    constructor() { this.down = new Set(); this.lastJump = 0; this.lastForward = 0; this.toggleSprint = false; this.touchSneak=false;this.touchSprint=false; this.look = null; this.stick = null; this.actionPointers = new Map(); this.bind(); }
+    clear() {
+        // Reset all input owners before releasing capture (lostpointercapture can fire).
+        const owners=[[$('stick'),this.stick],[$('game'),this.look?.id],...Array.from(this.actionPointers,([id,pointer])=>[$(id),pointer])];
+        this.stick=null;this.look=null;this.actionPointers.clear();
+        this.down.clear();keys={};mineHeld=false;jumpHeld=false;joy=[0,0];this.toggleSprint=false;this.touchSneak=false;this.touchSprint=false;this.lastJump=0;this.lastForward=0;
+        for(const id of ['sneaktouch','sprinttouch'])$(id).setAttribute('aria-pressed','false');
+        $('knob').style.transform='';
+        for(const [el,id] of owners)if(id!=null&&el.hasPointerCapture(id))try{el.releasePointerCapture(id)}catch(_){}
+    }
     update() { const has = k => this.down.has(settings.bindings[k]); keys = { KeyW: has('forward'), KeyS: has('back'), KeyA: has('left'), KeyD: has('right'), Space: has('jump'), ControlLeft: has('sneak')||this.touchSneak, ShiftLeft: !this.touchSneak&&(has('sprint')||this.touchSprint||this.toggleSprint&&has('forward')) }; }
     bind() {
         const canvas = $('game');
@@ -3310,8 +3318,8 @@ class Input {
                 p.pitch = clamp(p.pitch - e.movementY * .0023 * settings.sensitivity / 100, -1.54, 1.54);
             }
         });
-        canvas.addEventListener('mousedown', e => {
-            if (!active || loading)
+        canvas.addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'mouse' || !active || loading)
                 return;
             if (e.button === 0) {
                 mineHeld = true;
@@ -3323,13 +3331,15 @@ class Input {
                 e.preventDefault();
                 engine.pick();
             }
-            if (document.pointerLockElement !== canvas && e.pointerType !== 'touch')
+            if (document.pointerLockElement !== canvas)
                 engine.lock();
         });
-        addEventListener('mouseup', e => {
-            if (e.button === 0)
+        addEventListener('pointerup', e => {
+            if (e.pointerType === 'mouse' && e.button === 0)
                 mineHeld = false;
         });
+        addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')mineHeld=false;});
+        document.addEventListener('visibilitychange',()=>{if(document.hidden){this.clear();if(active)engine.pause();}});
         canvas.oncontextmenu = e => e.preventDefault();
         canvas.addEventListener('wheel', e => {
             if (active && p.mode !== 'spectator') {
@@ -3360,33 +3370,52 @@ class Input {
                         engine.swing('mine');
                 }]]) {
             const b = $(id);
-            b.onpointerdown = e => { b.setPointerCapture(e.pointerId); fn(true); };
-            b.onpointerup = b.onpointercancel = () => fn(false);
+            b.onpointerdown=e=>{
+                if(!active||loading||this.actionPointers.has(id)||e.button!==0)return;
+                e.preventDefault();this.actionPointers.set(id,e.pointerId);
+                b.setPointerCapture(e.pointerId);fn(true);
+            };
+            const finish=e=>{
+                if(this.actionPointers.get(id)!==e.pointerId)return;
+                this.actionPointers.delete(id);fn(false);
+            };
+            b.onpointerup=b.onpointercancel=b.onlostpointercapture=finish;
         }
-        const stick = $('stick');
-        const moveStick = e => { const r = stick.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / 45, y = (e.clientY - r.top - r.height / 2) / 45, l = Math.max(1, Math.hypot(x, y)); joy = [x / l, y / l]; $('knob').style.transform = `translate(${joy[0] * 33}px,${joy[1] * 33}px)`; };
-        stick.onpointerdown = e => { this.stick = e.pointerId; stick.setPointerCapture(e.pointerId); moveStick(e); };
-        stick.onpointermove = e => {
-            if (this.stick === e.pointerId)
-                moveStick(e);
+        const stick=$('stick');
+        const moveStick=e=>{
+            const r=stick.getBoundingClientRect(),radius=Math.max(1,Math.min(r.width,r.height)*.43);
+            let x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius;
+            const l=Math.hypot(x,y),strength=l<.12?0:Math.min(1,(l-.12)/.88);
+            joy=l?[x/l*strength,y/l*strength]:[0,0];
+            $('knob').style.transform=`translate(${joy[0]*radius*.74}px,${joy[1]*radius*.74}px)`;
         };
-        stick.onpointerup = stick.onpointercancel = () => { this.stick = null; joy = [0, 0]; $('knob').style.transform = ''; };
-        canvas.onpointerdown = e => {
-            if (e.pointerType !== 'mouse' && active) {
-                this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
-                canvas.setPointerCapture(e.pointerId);
-            }
+        stick.onpointerdown=e=>{
+            if(!active||loading||this.stick!==null||e.button!==0)return;
+            e.preventDefault();this.stick=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);
         };
-        canvas.onpointermove = e => {
-            const l = this.look;
-            if (l && l.id === e.pointerId && active) {
-                p.yaw += (e.clientX - l.x) * .006 * settings.sensitivity / 100;
-                p.pitch = clamp(p.pitch - (e.clientY - l.y) * .006 * settings.sensitivity / 100, -1.54, 1.54);
-                l.x = e.clientX;
-                l.y = e.clientY;
-            }
+        stick.onpointermove=e=>{if(this.stick===e.pointerId){e.preventDefault();moveStick(e);}};
+        const finishStick=e=>{
+            if(this.stick!==e.pointerId)return;
+            this.stick=null;joy=[0,0];$('knob').style.transform='';
         };
-        canvas.onpointerup = canvas.onpointercancel = () => this.look = null;
+        stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=finishStick;
+        canvas.onpointerdown=e=>{
+            if(e.pointerType==='mouse'||!active||loading||this.look!==null)return;
+            e.preventDefault();
+            this.look={id:e.pointerId,x:e.clientX,y:e.clientY};
+            canvas.setPointerCapture(e.pointerId);
+        };
+        canvas.onpointermove=e=>{
+            const l=this.look;
+            if(!l||l.id!==e.pointerId||!active)return;
+            e.preventDefault();
+            const scale=.006*settings.sensitivity/100;
+            p.yaw+=(e.clientX-l.x)*scale;
+            p.pitch=clamp(p.pitch-(e.clientY-l.y)*scale,-1.54,1.54);
+            l.x=e.clientX;l.y=e.clientY;
+        };
+        const finishLook=e=>{if(this.look?.id===e.pointerId)this.look=null;};
+        canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finishLook;
         $('command').onkeydown = e => {
             if (e.key === 'Enter') {
                 const text = e.target.value.trim();
@@ -3641,7 +3670,7 @@ class Engine {
         this.saving = false;
     }
     lock() {
-        if (matchMedia('(pointer:fine)').matches) {
+        if (matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches) {
             try {
                 const r = $('game').requestPointerLock?.();
                 r?.catch?.(() => { });

@@ -60,10 +60,12 @@ with sync_playwright() as pw:
     assert mid["yaw"]>start["yaw"] and mid["pitch"]>start["pitch"],mid
     assert mid["stick"] is not None and mid["look"] is not None,mid
     assert abs(mid["x"]-start["x"])+abs(mid["z"]-start["z"])>.05,mid
-    touch("touchEnd",[(1,x,y-32)])
+    touch("touchEnd",[(2,705,250)])
     p.wait_for_timeout(300)
-    assert p.evaluate("VoxelForge.engine.input.look===null && VoxelForge.engine.input.stick!==null")
-    touch("touchEnd",[])
+    released=p.evaluate("({look:VoxelForge.engine.input.look,stick:VoxelForge.engine.input.stick})")
+    print("camera released independently",released,flush=True)
+    assert released["look"] is None and released["stick"] is not None,released
+    touch("touchEnd",[(1,x,y-32)])
     assert p.evaluate("VoxelForge.engine.input.stick===null")
     p.screenshot(path=str(out/"game.png"),animations="disabled",timeout=30000)
     p.evaluate("VoxelForge.engine.pause()")

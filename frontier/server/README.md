@@ -1,0 +1,5 @@
+# BlockRealm Arena — experimental self-hosted multiplayer
+
+Run `node frontier/server/server.mjs` using Node 22 or later, then open http://127.0.0.1:8080. To play over a trusted local network, set HOST=0.0.0.0 and share the host's LAN address with your invited friends. Both players must open the served launcher, rather than the downloaded HTML. Do not expose the raw HTTP listener to the public Internet; use authenticated TLS/reverse proxy and a proper production security review for that. No external account or hosting is configured.
+
+Invite-only rooms for 2–4 people, ready checks, host transfer, expiring sessions and authoritative 20 TPS arena movement, health, guard, melee, respawn and score. The arena uses fixed equipment and a flat world. No block editing, inventories, mods or survival progression are synchronized. Rooms are temporary; server addresses can be saved in the launcher. Persistent multiplayer worlds, public server discovery, stable accounts, moderation and internet hosting are separate future work. No claim of cheat-proof networking.

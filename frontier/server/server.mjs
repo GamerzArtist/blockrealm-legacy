@@ -75,7 +75,7 @@ export function createPartyServer({html,now=Date.now,maxRooms=32,publicDirectory
   const reply=(status,value)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
   try{
    const url=new URL(req.url,'http://localhost');
-   if(req.method==='GET'&&url.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','x-content-type-options':'nosniff'});res.end(game);return;}
+   if(req.method==='GET'&&url.pathname==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8','x-content-type-options':'nosniff','cache-control':'no-store'});res.end(game);return;}
    if(req.method==='GET'&&url.pathname==='/api/health'){res.setHeader('Access-Control-Allow-Origin','*');reply(200,{name:'BlockRealm Arena',protocol:1,build,contentHash,rooms:rooms.size,maxPlayers:4,publicDirectory});return;}
    if(req.method==='GET'&&url.pathname==='/api/public/rooms'){if(!publicDirectory)throw fail(404,'Public matchmaking disabled');reply(200,{rooms:[...rooms.values()].filter(r=>r.public&&r.phase==='lobby'&&r.members.size<4).map(r=>({code:r.code,players:r.members.size,maxPlayers:4}))});return;}
    if(req.method!=='POST'||!url.pathname.startsWith('/api/party/')){reply(404,{error:'Not found'});return;}

@@ -37,6 +37,7 @@ body{font-family:ui-monospace,Consolas,monospace}button,input,select{border-radi
 
 </style>
 <style id="frontier-echo-style">
+#front.frontier-shell .fr-hero-top{position:static;margin-bottom:16px;gap:8px;flex-wrap:wrap}#front.frontier-shell .fr-hero .fr-kicker{margin-top:0;margin-bottom:10px}#front.frontier-shell .fr-hero h1{overflow-wrap:normal}#front.frontier-shell .fr-hero .fr-subtitle{color:#c5c9d1!important}@media(max-width:680px){#front.frontier-shell .fr-hero-top{margin-bottom:18px}#front.frontier-shell .fr-hero .fr-chip{font-size:9px;letter-spacing:.035em;padding:6px 9px}}
 #front.frontier-shell{--ink:#f4f5f7;--dim:#a9aab3;--green:#d7e0ef;--line:#ffffff16;--night:#101114;background:linear-gradient(110deg,#0c0d11f0,#121519b5 57%,#10121745)}
 #front.frontier-shell .screen.wide{background:#15171bea;border-color:#ffffff13;border-radius:24px!important}#front.frontier-shell .fr-nav{background:#1a1c22e8;border-color:#ffffff18;box-shadow:0 14px 50px #0008}#front.frontier-shell .fr-nav button[aria-current=page]{background:#e1e5ef;color:#171a20}#front.frontier-shell .fr-nav button{transition:background .24s cubic-bezier(.2,.8,.2,1),color .2s,transform .15s}#front.frontier-shell button.primary{background:#e1e5ef;color:#151820;border-color:transparent}#front.frontier-shell .fr-hero{background:linear-gradient(0deg,#111419f8 0%,#141820bb 42%,#1012170d 100%);border-color:#ffffff1b}#front.frontier-shell .fr-side{background:#14171ce8;border-color:#ffffff12}#front.frontier-shell .fr-chip{background:#15171bd9;border-color:#ffffff20;color:#d6dae3}#front.frontier-shell .fr-recent-row{background:transparent}#front.frontier-shell .fr-worldicon{background:#353942}#front.frontier-shell input,#front.frontier-shell button:not(.primary):not([aria-current=page]){background-color:#22252c;color:#e1e3e9}#front.frontier-shell .fr-nav button:not([aria-current=page]){background:transparent;color:#a4a7b0}
 #front.frontier-shell .screen{animation:echo-arrive .32s cubic-bezier(.16,1,.3,1)}@keyframes echo-arrive{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
@@ -3575,6 +3576,7 @@ class Engine {
         applySettings();
     }
     panoramaStart() {
+        $('chatlog').replaceChildren();$('achievement').classList.add('hidden');
         if (world)
             world.close();
         this.panorama = true;

@@ -1,0 +1,37 @@
+name: Frontier Armory and Arena
+on:
+  push:
+    branches: ['frontier/armory-and-social']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test frontier/server/server.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python frontier/launcher/qa.py
+      - run: python frontier/launcher/party_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Frontier-Armory-QA
+          path: launcher-qa/
+          if-no-files-found: warn
+      - name: Publish verified browser and server package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp frontier/launcher/index.html BlockRealm-Frontier-Armory.html
+          zip -r BlockRealm-Frontier-Arena-Server.zip frontier/launcher/index.html frontier/server
+          gh release create "frontier-armory-${GITHUB_SHA:0:8}" BlockRealm-Frontier-Armory.html BlockRealm-Frontier-Arena-Server.zip --target "$GITHUB_SHA" --prerelease --title "BlockRealm Frontier — Armory and Arena" --notes "Full Wildlight/Echo browser game with distinct mob models, combat gear, Pocket camera controls, independent dark launcher and experimental self-hosted PvP. No full native Android port or persistent multiplayer survival worlds. See server README."

@@ -1,12 +1,7 @@
-# Frontier: Echo Reach
+# Frontier — Armory and Arena
 
-Preserves the original full Wildlight browser simulation and render pipeline. Builds on the prior independent pointer-owner, capture-release and dead-zone fixes. No existing world format replaced.
+Full Wildlight/Echo Reach browser game with a separate neutral dark launcher, selectable local profiles, bookmarked servers, private party lobby, revised species rigs, player hand/arm detail, three camera perspectives exposed on touch, visible offhand, six craftable items, projectile collision and a timed shield.
 
-- Neutral dark launcher with custom selection menus, styled range inputs and switches, motion inspired by React Bits and Transitions.dev. Original CSS/JS implementation: no imported library assets or claim of native Android widgets.
-- Pocket controls: independent look/joystick/jump/mining, release/cancellation, non-inverted look by default, adjustable sensitivity, optional vertical inversion, size, opacity, handedness and position. Not a freely draggable per-button editor.
-- Echo Reach: new stepped crystal terrain, aurora sky, distinct eight-bone Sentinel model, three HP phases, shielded telegraph and vulnerable recovery. Open Realm Expeditions from pause with three crystals in survival, or free in Creative. Return through the expedition menu. Existing dimensions and portal cycle retained.
-- Browser CI records screenshots and tests real simultaneous touches via Chromium CDP, state transitions, boss shield/damage, backups/save and world management. This is a smoke/regression test, not proof of absence of bugs or physical Android compatibility.
+Weapons: iron spear, longbow and arrows, shield, Echo hammer and crystal dagger. Use the crafting station, Creative catalogue or permitted commands. Bow fires with Use; guard via the GUARD button or Use with a shield in offhand; swap with the SWAP button/F key. Camera button cycles first person, rear third person and front third person (sometimes called second person). Mobs now produce collectible loot; archer shots travel through the world.
 
-## Native parity gate
-
-The separately published Android preview is NOT feature-equivalent. Do not ship another reduced APK as Frontier. The native port must integrate the complete gameplay, renderer/materials/shaders, audio, save and UI or demonstrate parity against the full browser baseline. Native controls must route each Android pointer ID to a persistent owner, even across gesture areas, and clear only the corresponding pointer on ACTION_POINTER_UP; ACTION_CANCEL must release all. Native release gates: multi-finger real-device gameplay, native UI controls, each mode, dimension and boss, inventory conservation, persistence, visual scene comparison, audio, thermal and sustained FPS testing. No WebView fallback without explicit permission.
+Run the browser edition offline, or run the optional Node server to connect up to four players in an isolated fixed-kit arena. The downloaded HTML alone does not host a server. See ../server/README.md. No permanent shared survival worlds, public hosting, native Android port or online account system are included. No new APK is produced from this target.

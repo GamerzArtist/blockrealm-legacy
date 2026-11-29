@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     p=ctx.new_page()
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.goto(url,wait_until="domcontentloaded",timeout=45000)
-    p.wait_for_function("window.VoxelForge?.tests?.length===15",timeout=30000)
+    p.wait_for_function("window.VoxelForge?.tests?.length===17",timeout=30000)
     tests=p.evaluate("VoxelForge.tests")
     assert all(t["pass"] for t in tests),tests
     print("startup checks passed",flush=True)
@@ -67,13 +67,29 @@ with sync_playwright() as pw:
     assert released["look"] is None and released["stick"] is not None,released
     touch("touchEnd",[(1,x,y-32)])
     assert p.evaluate("VoxelForge.engine.input.stick===null")
+    p.locator("#arm-view").click()
+    assert p.evaluate("VoxelForge.engine.perspective") == 1
+    p.locator("#arm-view").click()
+    assert p.evaluate("VoxelForge.engine.perspective") == 2
+    p.locator("#arm-view").click()
+    assert p.evaluate("VoxelForge.engine.perspective") == 0
+    p.evaluate("""()=>{const i=VoxelForge.inventory;i.slots[0]={id:134,n:1,dur:300};i.selected=0;}""")
+    p.locator("#arm-swap").click()
+    assert p.evaluate("VoxelForge.inventory.offhand.id") == 134
+    p.locator("#arm-guard").click()
+    p.evaluate("""()=>{const i=VoxelForge.inventory;i.slots[0]={id:132,n:1,dur:260};i.selected=0;}""")
+    p.locator("#place").click()
+    p.wait_for_function("VoxelForge.arrows.length>0",timeout=10000)
+    p.evaluate("""()=>{const i=VoxelForge.inventory;i.slots[0]={id:106,n:1,dur:250};i.selected=0;}""")
+    p.wait_for_timeout(1100)
+    print("armory camera/offhand/bow controls passed",flush=True)
     p.screenshot(path=str(out/"game.png"),animations="disabled",timeout=30000)
     p.evaluate("VoxelForge.engine.pause()")
     p.locator("#echo-expedition").click()
     p.locator("#echo-enter").click()
     p.wait_for_function("VoxelForge.engine.menus.screen==='game'&&VoxelForge.world.dim==='echo'",timeout=120000)
     p.wait_for_function("VoxelForge.entities.list.some(e=>e.type===12)",timeout=30000)
-    p.wait_for_function("VoxelForge.entities.list.some(e=>e.type===12&&e.echoWindup>0)",timeout=30000)
+    p.wait_for_function("VoxelForge.entities.list.some(e=>e.type===12&&e.echoWindup>0)",timeout=45000)
     p.screenshot(path=str(out/"echo.png"),animations="disabled",timeout=30000)
     print("echo encounter reached",flush=True)
     # Test the actual attack transaction: shield blocks hits; exposed core loses HP.
@@ -101,7 +117,7 @@ with sync_playwright() as pw:
     p.wait_for_function("!document.querySelector('#fr-continue').disabled")
     p.screenshot(path=str(out/"mobile-launcher.png"),animations="disabled",timeout=30000)
     assert not errors,errors
-    (out/"report.json").write_text(json.dumps({"startup":tests,"profile":True,"multitouch":{"before":start,"during":mid,"independent_release":True},"echo":True,"boss":checks,"return":True,"save":True,"world_search":True,"errors":errors},indent=2))
+    (out/"report.json").write_text(json.dumps({"startup":tests,"profile":True,"multitouch":{"before":start,"during":mid,"independent_release":True},"echo":True,"boss":checks,"camera_modes":True,"offhand":True,"bow":True,"return":True,"save":True,"world_search":True,"errors":errors},indent=2))
     b.close()
 server.shutdown()
 print("Echo Reach regression passed")

@@ -4565,6 +4565,112 @@ function installArmory(){
  const css=document.createElement('style');css.textContent='@media(any-pointer:coarse){#touchactions{grid-template-columns:repeat(3, minmax(37px, var(--pocket-button,48px)))!important}#touchactions button{font-size:9px!important;padding:2px!important}#offhand{display:block!important;left:-39px!important}#offhand .slot{width:34px!important;height:34px!important}}';document.head.append(css);
 }
 
+
+// === Optional, same-origin party service and isolated PvP arena ===
+const party={token:null,state:null,arena:false,busy:false,seq:0,remote:new Map(),error:'',timer:null};
+function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback;}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
+function serverAddress(value){try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)return null;return u.origin;}catch{return null;}}
+async function partyAPI(action,data={}){
+ if(!['http:','https:'].includes(location.protocol))throw Error('Open the launcher from a running BlockRealm server.');
+ const response=await fetch('/api/party/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,...(party.token?{token:party.token}:{})}),signal:AbortSignal.timeout(3500)});
+ const value=await response.json().catch(()=>({error:'No BlockRealm server at this address'}));if(!response.ok)throw Error(value.error||'Server unavailable');return value;
+}
+function networkMessage(msg){party.error=msg;const node=$('party-message');if(node)node.textContent=msg;}
+function renderParty(){
+ const el=$('party-state');if(!el)return;el.replaceChildren();
+ const state=party.state;
+ $('party-create').disabled=!!party.token;$('party-join').disabled=!!party.token;$('party-code').disabled=!!party.token;
+ $('party-leave').disabled=!party.token;$('party-ready').disabled=!party.token||state?.phase!=='lobby';$('party-start').disabled=!party.token||state?.phase!=='lobby'||state?.host!==state?.you||state.members.length<2||!state.members.every(m=>m.ready);
+ if(!state){el.textContent='No active party. Create one or join with a friend’s code.';return;}
+ const code=document.createElement('div');code.className='social-code';code.textContent=state.code;el.append(code);
+ const copy=document.createElement('button');copy.textContent='Copy invite code';copy.onclick=async()=>{try{await navigator.clipboard.writeText(state.code);networkMessage('Code copied. Share the server address separately.');}catch{networkMessage('Copy the code shown above.');}};el.append(copy);
+ for(const m of state.members){const row=document.createElement('div');row.className='social-member';const name=document.createElement('span');name.textContent=m.name+(m.id===state.host?' · Host':'')+(m.id===state.you?' · You':'');const status=document.createElement('small');status.textContent=state.phase==='arena'?'Score '+m.score:m.ready?'Ready':'Not ready';row.append(name,status);el.append(row);}
+ $('party-ready').textContent=state.members.find(m=>m.id===state.you)?.ready?'Unready':'Ready';
+}
+async function setParty(action,data){
+ if(party.busy)return;party.busy=true;
+ try{const value=await partyAPI(action,data);if(action==='leave'){party.token=null;party.state=null;}else{party.token=value.token||party.token;party.state=value;}networkMessage('');renderParty();}
+ catch(e){networkMessage(e.message);}finally{party.busy=false;}
+}
+async function enterArena(){
+ if(party.arena||!party.state||!engine.panorama)return;
+ const me=party.state.members.find(m=>m.id===party.state.you);if(!me)return;
+ party.arena=true;party.remote.clear();party.seq=0;party.error='';
+ const record=store.normalize({name:'Party Arena · '+party.state.code,seed:party.state.seed,seedText:'arena-'+party.state.seed,player:{x:me.x,y:me.y,z:me.z,yaw:me.yaw,pitch:me.pitch,mode:'survival',hp:20,food:20,air:20},inventory:[{id:106,n:1,dur:250}],offhand:{id:134,n:1,dur:300},options:{type:'Superflat',structures:false,bonus:false,cheats:false,difficulty:'Normal',originalMode:'survival'},newWorld:false});
+ try{await engine.enter(record);engine.rules.doMobSpawning=false;engine.rules.doDaylightCycle=false;world.time=.23;}catch(e){party.arena=false;networkMessage(e.message);}
+}
+const arenaHUD=()=>{const el=$('arena-hud');if(!el)return;el.classList.toggle('hidden',!party.arena);if(!party.arena)return;const me=party.state?.members.find(m=>m.id===party.state.you);el.textContent=party.error||('PARTY ARENA · '+(me?.dead?'Respawning…':('HP '+(me?.hp??20)+' · Score '+(me?.score??0)))+' · 32×32');};
+async function pollParty(){
+ if(!party.token||party.busy)return;party.busy=true;
+ try{
+  const playing=party.arena&&!engine.panorama&&!loading;
+  const input=playing?{seq:++party.seq,x:active?((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0]):0,z:active?((keys.KeyW?1:0)-(keys.KeyS?1:0)-joy[1]):0,jump:active&&!!(keys.Space||jumpHeld),attack:active&&!!mineHeld,guard:active&&guardActive(),yaw:p.yaw,pitch:p.pitch}:null;
+  const result=await partyAPI(playing&&party.state?.phase==='arena'?'input':'state',input?{input}:{});
+  party.state=result;party.error='';
+  if(result.phase==='arena'&&!party.arena)await enterArena();
+  if(party.arena&&result.phase!=='arena'){party.arena=false;await engine.quit(false);engine.menus.show('network');}
+  if(party.arena&&!loading){
+   const me=result.members.find(m=>m.id===result.you);
+   if(me){p.x=me.x;p.y=me.y;p.z=me.z;p.hp=me.hp;p.ground=me.y<=69.01;p.fly=false;p.food=20;p.air=20;engine.previous={...p};}
+   const ids=new Set();
+   for(const m of result.members){if(m.id===result.you)continue;ids.add(m.id);let item=party.remote.get(m.id);if(!item){item={...m,px:m.x,py:m.y,pz:m.z,rig:playerRig()};party.remote.set(m.id,item);}else Object.assign(item,m);}
+   for(const id of party.remote.keys())if(!ids.has(id))party.remote.delete(id);
+  }
+  if(engine.menus.screen==='network')renderParty();arenaHUD();
+ }catch(e){party.error=e.message;networkMessage(e.message);arenaHUD();if(e.message==='Session expired'){party.token=null;party.state=null;if(party.arena){party.arena=false;await engine.quit(false);}renderParty();}}
+ finally{party.busy=false;}
+}
+const networkTick=Engine.prototype.tick;
+Engine.prototype.tick=function(){
+ if(!party.arena)return networkTick.call(this);
+ const prev=this.previous||p;this.anim.tick(prev,p);this.previous={...p};target=null;mineProgress=0;world.tickCount++;
+};
+const networkSave=Engine.prototype.save;Engine.prototype.save=function(){return party.arena?Promise.resolve(true):networkSave.call(this);};
+const networkQuit=Engine.prototype.quit;Engine.prototype.quit=async function(save=true){
+ if(!party.arena)return networkQuit.call(this,save);
+ party.arena=false;party.remote.clear();party.state=null;const token=party.token;party.token=null;
+ if(token)fetch('/api/party/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),keepalive:true}).catch(()=>{});
+ await networkQuit.call(this,false);arenaHUD();
+};
+const networkUse=Engine.prototype.use;Engine.prototype.use=function(){if(party.arena){if(active){guardUntil=clock+1.1;toast('Guard raised');}return;}return networkUse.call(this);};
+const networkDrop=Engine.prototype.drop;Engine.prototype.drop=function(...args){if(!party.arena)return networkDrop.apply(this,args);};
+const networkPick=Engine.prototype.pick;Engine.prototype.pick=function(...args){if(!party.arena)return networkPick.apply(this,args);};
+const networkCommand=Engine.prototype.command;Engine.prototype.command=function(...args){if(party.arena){toast('Commands disabled in arena');return;}return networkCommand.apply(this,args);};
+const networkInventory=UI.prototype.openInventory;UI.prototype.openInventory=function(...args){if(party.arena){toast('Fixed arena equipment');return;}return networkInventory.apply(this,args);};
+const networkGeo=Entities.prototype.geometry;Entities.prototype.geometry=function(){
+ const out=networkGeo.call(this);if(!party.arena)return out;
+ for(const m of party.remote.values()){
+  const dx=m.x-m.px,dz=m.z-m.pz;m.px=lerp(m.px,m.x,.24);m.py=lerp(m.py,m.y,.24);m.pz=lerp(m.pz,m.z,.24);
+  const speed=Math.hypot(dx,dz),stride=Math.sin(clock*10)*Math.min(.65,speed*4),pose={head:[-m.pitch*.7,0,0],legR:[stride,0,0],legL:[-stride,0,0],armR:[-.55-stride,0,0],armL:[m.guard?-1.1:stride,0,0]};
+  m.rig.evaluate(mul(translation(m.px,m.py,m.pz),rotation(0,-m.yaw,0)),pose);m.rig.geometry(out);heldGeometry(out,mul(m.rig.matrices.armR,translation(0,-.65,-.14)),106);heldGeometry(out,mul(m.rig.matrices.armL,translation(0,-.65,-.14)),134);
+ }
+ return out;
+};
+function installSocial(menus){
+ const shell=document.querySelector('.front-shell'),nav=menus.frontier.nav;
+ const button=document.createElement('button');button.dataset.dest='network';button.setAttribute('aria-label','Network');button.innerHTML=frIcon('worlds')+'<span>Network</span>';button.onclick=()=>{menus.backstack=['launcher'];menus.show('network');};nav.insertBefore(button,nav.lastChild);
+ const screen=document.createElement('section');screen.id='screen-network';screen.className='screen wide hidden';
+ screen.innerHTML='<div class="eyebrow">SOCIAL / PRIVATE SESSIONS</div><h2>Play together</h2><p id="party-server-status">Checking connection…</p><div class="social-section"><h3>Private party</h3><p>2–4 players · Fixed-equipment PvP arena</p><button id="party-create" class="primary">Create party</button><div class="social-row"><input id="party-code" maxlength="10" placeholder="Invite code" aria-label="Invite code"><button id="party-join">Join</button></div><div id="party-state"></div><div class="actions"><button id="party-ready">Ready</button><button id="party-start" class="primary">Start arena</button><button id="party-leave">Leave</button></div><p id="party-message" role="status"></p></div><div class="social-section"><h3>Saved servers</h3><p>Bookmark a running server address. Servers must be hosted independently.</p><div class="social-row"><input id="server-address" type="url" placeholder="http://192.168.1.10:8080" aria-label="Server address"><button id="server-add">Add</button></div><div id="server-list"></div><p id="server-message" role="status"></p></div><button id="party-back">Back</button>';
+ shell.insertBefore(screen,nav);
+ $('party-back').onclick=()=>menus.back();$('party-create').onclick=()=>setParty('create',{name:menus.frontier.profile.name});$('party-join').onclick=()=>setParty('join',{name:menus.frontier.profile.name,code:$('party-code').value.trim()});$('party-ready').onclick=()=>setParty('ready',{ready:!party.state?.members.find(m=>m.id===party.state.you)?.ready});$('party-start').onclick=()=>setParty('start',{});$('party-leave').onclick=()=>setParty('leave',{});
+ let saved=readLocal('BlockRealm.servers.v1',[]);if(!Array.isArray(saved))saved=[];saved=saved.filter(v=>typeof v==='string'&&serverAddress(v)).slice(0,30);
+ const draw=()=>{const list=$('server-list');list.replaceChildren();if(!saved.length){list.textContent='No saved servers.';return;}for(const address of saved){const row=document.createElement('div');row.className='social-member';const a=document.createElement('a');a.href=address;a.textContent=address;a.rel='noopener';a.target='_blank';const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{saved=saved.filter(v=>v!==address);writeLocal('BlockRealm.servers.v1',saved);draw();};row.append(a,b);list.append(row);}};
+ $('server-add').onclick=()=>{const a=serverAddress($('server-address').value.trim());if(!a){$('server-message').textContent='Enter an HTTP or HTTPS server origin, without a path.';return;}if(saved.includes(a)){ $('server-message').textContent='Already saved.';return;}if(saved.length>=30)return;saved.push(a);writeLocal('BlockRealm.servers.v1',saved);$('server-address').value='';$('server-message').textContent='Server address saved.';draw();};draw();
+ const hud=document.createElement('div');hud.id='arena-hud';hud.className='hidden';$('hud').append(hud);
+ const old=menus.frontier.onScreen.bind(menus.frontier);menus.frontier.onScreen=function(name){old(name);if(name==='network'&&engine.panorama){nav.classList.remove('hidden');document.querySelector('.fr-top').classList.remove('hidden');renderParty();$('party-server-status').textContent='Offline edition · open a hosted server to play.';if(['http:','https:'].includes(location.protocol))fetch('/api/health',{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(v=>{if(v.protocol===1)$('party-server-status').textContent='Connected · '+v.name;}).catch(()=>{});}};
+ // Extra local identity slots: never misrepresent them as online accounts.
+ const pr=$('screen-profile');const switcher=document.createElement('div');switcher.className='social-section';switcher.innerHTML='<h3>Local profiles</h3><div class="social-row"><select id="profile-library" aria-label="Saved local profiles"></select><button id="profile-load">Use profile</button><button id="profile-new">New</button></div><p>Profiles remain on this device. Online authentication is not configured.</p>';pr.insertBefore(switcher,pr.querySelector('.fr-profile-grid'));
+ let profiles=readLocal('BlockRealm.profiles.v1',[]);if(!Array.isArray(profiles))profiles=[];profiles=profiles.filter(v=>v&&typeof v.name==='string'&&v.name.length<=24&&FR_COLORS.includes(v.color)).slice(0,24);
+ const drawProfiles=()=>{const select=$('profile-library');select.replaceChildren();for(const profile of profiles){const o=document.createElement('option');o.value=o.textContent=profile.name;select.append(o);}};drawProfiles();
+ const form=$('fr-profileform'),submit=form.onsubmit;form.onsubmit=e=>{submit(e);const profile=menus.frontier.profile;if(!$('fr-name').value.trim())return;profiles=profiles.filter(v=>v.name!==profile.name);profiles.unshift({...profile});profiles=profiles.slice(0,24);writeLocal('BlockRealm.profiles.v1',profiles);drawProfiles();};
+ $('profile-load').onclick=()=>{const profile=profiles.find(v=>v.name===$('profile-library').value);if(!profile)return;menus.frontier.profile={...profile};writeLocal('BlockRealm.Frontier.profile',profile);menus.frontier.updateAvatar();$('fr-name').value=profile.name;menus.frontier.draftColor=profile.color;menus.frontier.profilePreview();};
+ $('profile-new').onclick=()=>{$('fr-name').value='';$('fr-name').focus();menus.frontier.profilePreview();};
+ party.timer=setInterval(pollParty,120);
+ renderParty();
+ const style=document.createElement('style');style.textContent='#front .social-section{border-top:1px solid #ffffff13;padding:18px 0;margin-top:10px}#front .social-section h3{font-size:17px;margin:0 0 8px}#front .social-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#front .social-row input{flex:1;min-width:110px;width:auto}#front .social-member{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff15;padding:12px 0;overflow-wrap:anywhere}#front .social-member a{color:#d4ddf6;flex:1;min-width:0}#front .social-member small{color:#a3b1c8}#front .social-code{font-size:22px;letter-spacing:.16em;font-weight:750;margin:12px 0;color:#dfe7ff}#arena-hud{position:absolute;top:17px;left:50%;transform:translateX(-50%);font:11px monospace;background:#182027dd;border:2px solid #7a8897;padding:8px 11px;color:#fff;text-align:center;max-width:65vw}';document.head.append(style);enhanceSelects();
+}
+
 let engine;
 try {
     renderer = new Renderer();
@@ -4603,10 +4709,11 @@ try {
     engine.menus.frontier = new FrontierLauncher(engine.menus);
     installEchoUI(engine.menus);
     installArmory();
+    installSocial(engine.menus);
     engine.menus.frontier.onScreen("splash");
     enhanceSelects();
     $('status').textContent = `${tests.filter(t => t.pass).length}/${tests.length} startup checks passed · WebGL2 · offline`;
-    window.VoxelForge = { CFG, tests, get world() { return world; }, get player() { return p; }, get inventory() { return inv; }, get entities() { return entities; }, get renderer() { return renderer; }, get engine() { return engine; }, get settings() { return settings; }, command: t => engine.command(t), damage, raycast, Physics, Inventory, Save, World, Chunk, Renderer, Entities, UI, Audio, LocalTransport, Clip, Rig, Animator, AnimationSystem, Engine, Menus, Input, PackCursor, CLIPS, viewMatrix: view };
+    window.VoxelForge = { CFG, tests, get party(){return party;}, get armory(){return ARMORY;}, get rigFactory(){return legacyMobRig;}, get arrows(){return arrows;}, get world() { return world; }, get player() { return p; }, get inventory() { return inv; }, get entities() { return entities; }, get renderer() { return renderer; }, get engine() { return engine; }, get settings() { return settings; }, command: t => engine.command(t), damage, raycast, Physics, Inventory, Save, World, Chunk, Renderer, Entities, UI, Audio, LocalTransport, Clip, Rig, Animator, AnimationSystem, Engine, Menus, Input, PackCursor, CLIPS, viewMatrix: view };
     setInterval(() => {
         if (!engine.panorama && !loading)
             engine.save();

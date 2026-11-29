@@ -2603,7 +2603,7 @@ function heldGeometry(out, m, id) {
         rigBox(out, m, 0, -.02, -.08, .28, .28, .28, id);
         return;
     }
-    const metal = item.tier >= 3 ? 60 : item.tier === 2 ? 3 : 7;
+    const metal = item.tier >= 4 ? 14 : item.tier === 3 ? 59 : item.tier === 2 ? 3 : 7;
     if (['pick', 'axe', 'shovel', 'sword', 'hoe'].includes(item.type)) {
         const r = mul(m, rotation(0, 0, -.45));
         rigBox(out, r, 0, -.15, 0, .065, .55, .065, 5);
@@ -3514,7 +3514,7 @@ class Input {
                 engine.drop(e.ctrlKey);
                 break;
             case 'swap':
-                if (p.mode !== 'spectator') {
+                if (p.mode !== 'spectator' && !party.arena) {
                     [inv.slots[inv.selected], inv.offhand] = [inv.offhand || null, inv.held()];
                     ui.refresh();
                 }
@@ -4434,7 +4434,7 @@ const oldHeldGeometry=heldGeometry;
 heldGeometry=function(out,m,id){
  const item=I[id];if(!ARMORY.some(i=>i.id===id))return oldHeldGeometry(out,m,id);
  const box=(x,y,z,w,h,d,mat)=>rigBox(out,m,x,y,z,w,h,d,mat);
- if(id===134){box(0,-.1,-.07,.52,.67,.1,7);box(0,-.1,-.14,.55,.065,.14,60);box(0,.49,-.14,.55,.065,.14,60);box(-.24,-.04,-.14,.065,.53,.1,60);box(.24,-.04,-.14,.065,.53,.1,60);box(0,.12,-.16,.18,.18,.12,60);return;}
+ if(id===134){box(0,-.1,-.07,.44,.56,.085,7);box(0,-.1,-.14,.45,.06,.12,59);box(0,.40,-.14,.45,.06,.12,59);box(-.196,-.04,-.14,.055,.44,.10,59);box(.196,-.04,-.14,.055,.44,.10,59);box(0,.11,-.16,.15,.15,.10,59);box(0,.05,-.20,.06,.26,.035,62);return;}
  if(id===132){for(let j=0;j<7;j++){const a=-1.1+j*2.2/6;box(Math.cos(a)*.29,Math.sin(a)*.54+.18,0,.07,.16,.08,5);}box(.12,-.33,0,.014,1.02,.014,57);return;}
  const r=mul(m,rotation(0,0,-.32));
  rigBox(out,r,0,-.17,0,.065,id===131?1.0:.51,.065,5);
@@ -4452,16 +4452,19 @@ playerRig=function(){
 };
 const armoryBody=AnimationSystem.prototype.body;
 AnimationSystem.prototype.body=function(out){armoryBody.call(this,out);if(inv.offhand&&this.rig.matrices.armL)heldGeometry(out,mul(this.rig.matrices.armL,translation(0,-.65,-.14)),inv.offhand.id);};
-const armoryHand=AnimationSystem.prototype.hand;
+function handScale(m,f){const scale=ident();scale[0]=scale[5]=scale[10]=f;return mul(m,scale);}
 AnimationSystem.prototype.hand=function(out){
- armoryHand.call(this,out);
- // Add articulated palm/thumb, a distinct sleeve cuff and a bent wrist.
  const equip=(1-Ease.overshoot(this.equip))*.45,phase=this.player.actionTime,action=this.player.action;
  const swing=action?Math.sin(clamp(phase/CLIPS[action].duration,0,1)*Math.PI):0;
- const tool=I[inv.held()?.id]?.type,arc=tool==='sword'?1.45:tool==='axe'?.95:tool==='shovel'?.6:1;
- const pose=this.lastPose.armR||[0,0,0],m=mul(translation(.50+(settings.bobbing?this.bob:0),-.55-equip-this.land+(action==='eat'?swing*.24:0),-.91+swing*.13),rotation(-.45+pose[0]*.35*arc,-.28+swing*.4*arc,.22+pose[2]*.35+(tool==='sword'?swing*.45:0)));
- rigBox(out,m,0,.02,0,.215,.05,.225,62);rigBox(out,m,-.115,.085,-.035,.075,.125,.11,56);rigBox(out,m,0,.21,-.035,.18,.055,.15,56);
- if(guardActive()&&inv.offhand?.id===134){const q=mul(translation(-.18,-.50,-.78),rotation(-.12,.06,-.08));heldGeometry(out,q,134);}
+ const tool=I[inv.held()?.id]?.type,arc=tool==='sword'?1.45:tool==='axe'?.95:tool==='shovel'?.6:tool==='hammer'?1.25:1;
+ const pose=this.lastPose.armR||[0,0,0];
+ const m=handScale(mul(translation(.54+(settings.bobbing?this.bob:0),-.66-equip-this.land+(action==='eat'?swing*.27:0),-1.03+swing*.13),rotation(-.48+pose[0]*.35*arc,-.30+swing*.4*arc,.22+pose[2]*.35+(tool==='sword'?swing*.45:0))),.88);
+ const hand=(r,side)=>{rigBox(out,r,0,-.34,0,.20,.43,.21,58);rigBox(out,r,0,.018,0,.208,.068,.222,62);rigBox(out,r,0,.075,0,.18,.16,.18,56);rigBox(out,r,side*.101,.085,-.034,.068,.11,.10,56);rigBox(out,r,0,.215,-.032,.17,.035,.13,56);};
+ hand(m,-1);const item=inv.held();if(item)heldGeometry(out,mul(m,translation(0,.22,-.10)),item.id);
+ if(inv.offhand){const guarding=guardActive(),f=inv.offhand.id===134?(guarding?.91:.73):.83;
+  const l=handScale(mul(translation(guarding?-.31:-.65,guarding?-.46:-.79-equip,-1.03),rotation(guarding?-.15:-.52,.28,-.12)),f);
+  hand(l,1);heldGeometry(out,mul(l,translation(0,.21,-.10)),inv.offhand.id);
+ }
 };
 const defaultRig=legacyMobRig;
 legacyMobRig=function(type){
@@ -4652,7 +4655,7 @@ const networkGeo=Entities.prototype.geometry;Entities.prototype.geometry=functio
 };
 function installSocial(menus){
  const shell=document.querySelector('.front-shell'),nav=menus.frontier.nav;
- const button=document.createElement('button');button.dataset.dest='network';button.setAttribute('aria-label','Network');button.innerHTML=frIcon('worlds')+'<span>Network</span>';button.onclick=()=>{menus.backstack=['launcher'];menus.show('network');};nav.insertBefore(button,nav.lastChild);
+ const button=document.createElement('button');button.dataset.dest='network';button.setAttribute('aria-label','Network');button.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6M18 13a4 4 0 0 1 3 4v2"/></svg><span>Network</span>';button.onclick=()=>{menus.backstack=['launcher'];menus.show('network');};nav.insertBefore(button,nav.lastChild);
  const screen=document.createElement('section');screen.id='screen-network';screen.className='screen wide hidden';
  screen.innerHTML='<div class="eyebrow">SOCIAL / PRIVATE SESSIONS</div><h2>Play together</h2><p id="party-server-status">Checking connection…</p><div class="social-section"><h3>Private party</h3><p>2–4 players · Fixed-equipment PvP arena</p><button id="party-create" class="primary">Create party</button><div class="social-row"><input id="party-code" maxlength="10" placeholder="Invite code" aria-label="Invite code"><button id="party-join">Join</button></div><div id="party-state"></div><div class="actions"><button id="party-ready">Ready</button><button id="party-start" class="primary">Start arena</button><button id="party-leave">Leave</button></div><p id="party-message" role="status"></p></div><div class="social-section"><h3>Saved servers</h3><p>Bookmark a running server address. Servers must be hosted independently.</p><div class="social-row"><input id="server-address" type="url" placeholder="http://192.168.1.10:8080" aria-label="Server address"><button id="server-add">Add</button></div><div id="server-list"></div><p id="server-message" role="status"></p></div><button id="party-back">Back</button>';
  shell.insertBefore(screen,nav);
@@ -4661,7 +4664,7 @@ function installSocial(menus){
  const draw=()=>{const list=$('server-list');list.replaceChildren();if(!saved.length){list.textContent='No saved servers.';return;}for(const address of saved){const row=document.createElement('div');row.className='social-member';const a=document.createElement('a');a.href=address;a.textContent=address;a.rel='noopener';a.target='_blank';const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{saved=saved.filter(v=>v!==address);writeLocal('BlockRealm.servers.v1',saved);draw();};row.append(a,b);list.append(row);}};
  $('server-add').onclick=()=>{const a=serverAddress($('server-address').value.trim());if(!a){$('server-message').textContent='Enter an HTTP or HTTPS server origin, without a path.';return;}if(saved.includes(a)){ $('server-message').textContent='Already saved.';return;}if(saved.length>=30)return;saved.push(a);writeLocal('BlockRealm.servers.v1',saved);$('server-address').value='';$('server-message').textContent='Server address saved.';draw();};draw();
  const hud=document.createElement('div');hud.id='arena-hud';hud.className='hidden';$('hud').append(hud);
- const old=menus.frontier.onScreen.bind(menus.frontier);menus.frontier.onScreen=function(name){old(name);if(name==='network'&&engine.panorama){nav.classList.remove('hidden');document.querySelector('.fr-top').classList.remove('hidden');renderParty();$('party-server-status').textContent='Offline edition · open a hosted server to play.';if(['http:','https:'].includes(location.protocol))fetch('/api/health',{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(v=>{if(v.protocol===1)$('party-server-status').textContent='Connected · '+v.name;}).catch(()=>{});}};
+ const old=menus.frontier.onScreen.bind(menus.frontier);menus.frontier.onScreen=function(name){old(name);if(name==='network'&&engine.panorama){nav.classList.remove('hidden');document.querySelector('.fr-top').classList.remove('hidden');renderParty();$('party-server-status').textContent='Offline edition · open a hosted server to play.';if(['http:','https:'].includes(location.protocol))fetch('/api/health',{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(v=>{if(v.protocol===1){$('party-server-status').textContent='Connected · '+v.name;const badge=document.querySelector('.fr-offline');if(badge)badge.replaceChildren(document.createElement('i'),document.createTextNode('Server connected'));}}).catch(()=>{});}};
  // Extra local identity slots: never misrepresent them as online accounts.
  const pr=$('screen-profile');const switcher=document.createElement('div');switcher.className='social-section';switcher.innerHTML='<h3>Local profiles</h3><div class="social-row"><select id="profile-library" aria-label="Saved local profiles"></select><button id="profile-load">Use profile</button><button id="profile-new">New</button></div><p>Profiles remain on this device. Online authentication is not configured.</p>';pr.insertBefore(switcher,pr.querySelector('.fr-profile-grid'));
  let profiles=readLocal('BlockRealm.profiles.v1',[]);if(!Array.isArray(profiles))profiles=[];profiles=profiles.filter(v=>v&&typeof v.name==='string'&&v.name.length<=24&&FR_COLORS.includes(v.color)).slice(0,24);

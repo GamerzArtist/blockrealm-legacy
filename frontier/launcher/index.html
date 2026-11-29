@@ -4667,7 +4667,7 @@ function installSocial(menus){
  const registryURL='https://raw.githubusercontent.com/GamerzArtist/blockrealm-legacy/main/frontier/server/directory.json';
  const directory=$('global-list'),roomList=$('global-rooms');
  async function refreshDirectory(){
-   directory.replaceChildren();directory.textContent='Loading GitHub directory…';roomList.replaceChildren();
+   directory.replaceChildren();directory.textContent='Loading GitHub directory…';
    try{
      const response=await fetch(registryURL,{cache:'no-store',signal:AbortSignal.timeout(6000)});
      if(!response.ok)throw Error('Directory unavailable');

@@ -1605,7 +1605,7 @@ class Entities {
             }
             if (e.type === 5 && hostile && dist < 9 && dist > 2 && e.cool <= 0) {
                 e.cool = 2.8;
-                damage(1, false, 'mob');
+                spawnMobArrow(e,p);
             }
             if (e.type === 10 || e.type === 11) {
                 e.y += clamp(p.y + 2 - e.y, -1, 1) * CFG.TICK * .6;
@@ -1633,8 +1633,8 @@ class Entities {
                 e.breed--;
         }
         for (let e of this.list.filter(e => e.hp <= 0 && !e.far)) {
-            if(e.type===12){engine.achieve('echo_sentinel','Echo Sentinel defeated');inv.add(110,6);p.xp+=30;toast('Echo Sentinel defeated — six crystals recovered');}
-            inv.add(MOB[e.type][4], 1 + Math.floor(hash(t, e.type, 0) * 2));
+            if(e.type===12){engine.achieve('echo_sentinel','Echo Sentinel defeated');spawnLoot(e,110,6);p.xp+=30;toast('Echo Sentinel defeated — collect six crystals');}
+            spawnLoot(e,MOB[e.type][4], 1 + Math.floor(hash(t, e.type, 0) * 2));
             p.xp += MOB[e.type][5] ? 7 : 2;
             ui.refresh();
         }
@@ -4514,7 +4514,7 @@ Rig.prototype.evaluate=function(root,pose,offsets={}){
 };
 let combatReady=0,guardUntil=0,arrows=[];
 function guardActive(){return !!inv?.offhand&&inv.offhand.id===134&&clock<guardUntil;}
-function swapHands(){if(!active||p.mode==='spectator')return;[inv.slots[inv.selected],inv.offhand]=[inv.offhand||null,inv.held()];ui.refresh();toast('Hands swapped');}
+function swapHands(){if(!active||p.mode==='spectator'||party.arena)return;[inv.slots[inv.selected],inv.offhand]=[inv.offhand||null,inv.held()];ui.refresh();toast('Hands swapped');}
 function cycleView(){if(!active)return;engine.perspective=(engine.perspective+1)%3;toast(['First person','Third person · rear','Third person · front'][engine.perspective]);$('arm-view').textContent=['I','III','II'][engine.perspective];}
 const armoryHit=Entities.prototype.hit;
 Entities.prototype.hit=function(player){
@@ -4539,8 +4539,10 @@ function fireArrow(){
  combatReady=clock+.9;const o=Physics.eye(p),d=direction(p);arrows.push({x:o[0]+d[0]*.25,y:o[1]+d[1]*.25,z:o[2]+d[2]*.25,v:d.map(n=>n*25),life:3});
  if(arrows.length>64)arrows.shift();if(isSurvival(p))inv.wear();engine.swing('attack');audio.play('place');ui.refresh();
 }
+function spawnLoot(e,id,n){if(n>0&&I[id])engine.drops.push({id,n,x:e.x,y:e.y+.5,z:e.z,vx:0,vy:1.8,vz:0,age:0,phase:clock});}
+function spawnMobArrow(e,player){if(arrows.length>=64)return;const o=[e.x,e.y+1.45,e.z],v=[player.x-o[0],player.y+1.0-o[1],player.z-o[2]],dist=Math.hypot(...v);if(dist<.1)return;arrows.push({x:o[0]+v[0]/dist*.4,y:o[1],z:o[2]+v[2]/dist*.4,v:v.map((n,i)=>n/dist*18+(i===1?dist*.28:0)),life:3,hostile:true});audio.play('place');}
 function updateArrows(){
- for(const a of arrows){a.life-=CFG.TICK;if(a.life<=0)continue;a.v[1]-=9.8*CFG.TICK;const delta=a.v.map(n=>n*CFG.TICK),steps=Math.max(1,Math.ceil(Math.hypot(...delta)/.12));for(let k=0;k<steps;k++){a.x+=delta[0]/steps;a.y+=delta[1]/steps;a.z+=delta[2]/steps;if(solid(world.get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z)))){a.life=0;break;}const e=entities.list.find(e=>e.hp>0&&Math.hypot(a.x-e.x,a.y-e.y-MOB[e.type][2]*.55,a.z-e.z)<(e.type===12?1.1:.65));if(e){if(!(e.type===12&&e.echoWindup>0)){e.hp-=7;e.hurt=.28;entities.burst(e.x,e.y+.5,e.z,MOB[e.type][1],6);}a.life=0;break;}}}
+ for(const a of arrows){a.life-=CFG.TICK;if(a.life<=0)continue;a.v[1]-=9.8*CFG.TICK;const delta=a.v.map(n=>n*CFG.TICK),steps=Math.max(1,Math.ceil(Math.hypot(...delta)/.12));for(let k=0;k<steps;k++){a.x+=delta[0]/steps;a.y+=delta[1]/steps;a.z+=delta[2]/steps;if(solid(world.get(Math.floor(a.x),Math.floor(a.y),Math.floor(a.z)))){a.life=0;break;}if(a.hostile){if(Math.hypot(a.x-p.x,a.y-p.y-1,a.z-p.z)<.65){damage(3,false,'mob');a.life=0;break;}continue;}const e=entities.list.find(e=>e.hp>0&&Math.hypot(a.x-e.x,a.y-e.y-MOB[e.type][2]*.55,a.z-e.z)<(e.type===12?1.1:.65));if(e){if(!(e.type===12&&e.echoWindup>0)){e.hp-=7;e.hurt=.28;entities.burst(e.x,e.y+.5,e.z,MOB[e.type][1],6);}a.life=0;break;}}}
  arrows=arrows.filter(a=>a.life>0);
 }
 const armoryGeo=Entities.prototype.geometry;
@@ -4636,6 +4638,7 @@ const networkQuit=Engine.prototype.quit;Engine.prototype.quit=async function(sav
 const networkUse=Engine.prototype.use;Engine.prototype.use=function(){if(party.arena){if(active){guardUntil=clock+1.1;toast('Guard raised');}return;}return networkUse.call(this);};
 const networkDrop=Engine.prototype.drop;Engine.prototype.drop=function(...args){if(!party.arena)return networkDrop.apply(this,args);};
 const networkPick=Engine.prototype.pick;Engine.prototype.pick=function(...args){if(!party.arena)return networkPick.apply(this,args);};
+const networkShow=Menus.prototype.show;Menus.prototype.show=function(name,push=false){if(party.arena&&name==='expedition'){toast('Expeditions unavailable during a party arena');return;}networkShow.call(this,name,push);if(name==='pause'){for(const id of ['echo-expedition','exportcurrent','save']){const b=$(id);if(b)b.disabled=party.arena;}}};
 const networkCommand=Engine.prototype.command;Engine.prototype.command=function(...args){if(party.arena){toast('Commands disabled in arena');return;}return networkCommand.apply(this,args);};
 const networkInventory=UI.prototype.openInventory;UI.prototype.openInventory=function(...args){if(party.arena){toast('Fixed arena equipment');return;}return networkInventory.apply(this,args);};
 const networkGeo=Entities.prototype.geometry;Entities.prototype.geometry=function(){
@@ -4662,7 +4665,7 @@ function installSocial(menus){
  // Extra local identity slots: never misrepresent them as online accounts.
  const pr=$('screen-profile');const switcher=document.createElement('div');switcher.className='social-section';switcher.innerHTML='<h3>Local profiles</h3><div class="social-row"><select id="profile-library" aria-label="Saved local profiles"></select><button id="profile-load">Use profile</button><button id="profile-new">New</button></div><p>Profiles remain on this device. Online authentication is not configured.</p>';pr.insertBefore(switcher,pr.querySelector('.fr-profile-grid'));
  let profiles=readLocal('BlockRealm.profiles.v1',[]);if(!Array.isArray(profiles))profiles=[];profiles=profiles.filter(v=>v&&typeof v.name==='string'&&v.name.length<=24&&FR_COLORS.includes(v.color)).slice(0,24);
- const drawProfiles=()=>{const select=$('profile-library');select.replaceChildren();for(const profile of profiles){const o=document.createElement('option');o.value=o.textContent=profile.name;select.append(o);}};drawProfiles();
+ const drawProfiles=()=>{const select=$('profile-library');select.replaceChildren();for(const profile of profiles){const o=document.createElement('option');o.value=o.textContent=profile.name;select.append(o);}select.echoSync?.();};drawProfiles();
  const form=$('fr-profileform'),submit=form.onsubmit;form.onsubmit=e=>{submit(e);const profile=menus.frontier.profile;if(!$('fr-name').value.trim())return;profiles=profiles.filter(v=>v.name!==profile.name);profiles.unshift({...profile});profiles=profiles.slice(0,24);writeLocal('BlockRealm.profiles.v1',profiles);drawProfiles();};
  $('profile-load').onclick=()=>{const profile=profiles.find(v=>v.name===$('profile-library').value);if(!profile)return;menus.frontier.profile={...profile};writeLocal('BlockRealm.Frontier.profile',profile);menus.frontier.updateAvatar();$('fr-name').value=profile.name;menus.frontier.draftColor=profile.color;menus.frontier.profilePreview();};
  $('profile-new').onclick=()=>{$('fr-name').value='';$('fr-name').focus();menus.frontier.profilePreview();};

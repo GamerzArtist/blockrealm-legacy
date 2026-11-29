@@ -4572,13 +4572,13 @@ function installArmory(){
 
 
 // === Optional, same-origin party service and isolated PvP arena ===
-const party={token:null,state:null,arena:false,busy:false,seq:0,remote:new Map(),error:'',timer:null};
+const party={token:null,state:null,arena:false,busy:false,seq:0,remote:new Map(),error:'',timer:null,build:null};
 function readLocal(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback;}catch{return fallback;}}
 function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 function serverAddress(value){try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.pathname!=='/'||u.search||u.hash)return null;return u.origin;}catch{return null;}}
 async function partyAPI(action,data={}){
  if(!['http:','https:'].includes(location.protocol))throw Error('Open the launcher from a running BlockRealm server.');
- const response=await fetch('/api/party/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,...(party.token?{token:party.token}:{})}),signal:AbortSignal.timeout(3500)});
+ const response=await fetch('/api/party/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,...(party.build?{build:party.build}:{}),...(party.token?{token:party.token}:{})}),signal:AbortSignal.timeout(3500)});
  const value=await response.json().catch(()=>({error:'No BlockRealm server at this address'}));if(!response.ok)throw Error(value.error||'Server unavailable');return value;
 }
 function networkMessage(msg){party.error=msg;const node=$('party-message');if(node)node.textContent=msg;}
@@ -4657,14 +4657,45 @@ function installSocial(menus){
  const shell=document.querySelector('.front-shell'),nav=menus.frontier.nav;
  const button=document.createElement('button');button.dataset.dest='network';button.setAttribute('aria-label','Network');button.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 5a3 3 0 0 1 0 6M18 13a4 4 0 0 1 3 4v2"/></svg><span>Network</span>';button.onclick=()=>{menus.backstack=['launcher'];menus.show('network');};nav.insertBefore(button,nav.lastChild);
  const screen=document.createElement('section');screen.id='screen-network';screen.className='screen wide hidden';
- screen.innerHTML='<div class="eyebrow">SOCIAL / PRIVATE SESSIONS</div><h2>Play together</h2><p id="party-server-status">Checking connection…</p><div class="social-section"><h3>Private party</h3><p>2–4 players · Fixed-equipment PvP arena</p><button id="party-create" class="primary">Create party</button><div class="social-row"><input id="party-code" maxlength="10" placeholder="Invite code" aria-label="Invite code"><button id="party-join">Join</button></div><div id="party-state"></div><div class="actions"><button id="party-ready">Ready</button><button id="party-start" class="primary">Start arena</button><button id="party-leave">Leave</button></div><p id="party-message" role="status"></p></div><div class="social-section"><h3>Saved servers</h3><p>Bookmark a running server address. Servers must be hosted independently.</p><div class="social-row"><input id="server-address" type="url" placeholder="http://192.168.1.10:8080" aria-label="Server address"><button id="server-add">Add</button></div><div id="server-list"></div><p id="server-message" role="status"></p></div><button id="party-back">Back</button>';
+ screen.innerHTML='<div class="eyebrow">SOCIAL / PRIVATE SESSIONS</div><h2>Play together</h2><p id="party-server-status">Checking connection…</p><div class="social-section"><h3>Private party</h3><p>2–4 players · Fixed-equipment PvP arena</p><button id="party-create" class="primary">Create party</button><div class="social-row"><input id="party-code" maxlength="10" placeholder="Invite code" aria-label="Invite code"><button id="party-join">Join</button></div><div id="party-state"></div><div class="actions"><button id="party-ready">Ready</button><button id="party-start" class="primary">Start arena</button><button id="party-leave">Leave</button></div><p id="party-message" role="status"></p></div><div class="social-section"><h3>Public servers</h3><p>Verified directory · no public chat · private parties by default.</p><button id="global-refresh">Refresh directory</button><div id="global-list" role="status">Not loaded.</div><div id="global-rooms"></div></div><div class="social-section"><h3>Saved servers</h3><p>Bookmark a running server address. Servers must be hosted independently.</p><div class="social-row"><input id="server-address" type="url" placeholder="http://192.168.1.10:8080" aria-label="Server address"><button id="server-add">Add</button></div><div id="server-list"></div><p id="server-message" role="status"></p></div><button id="party-back">Back</button>';
  shell.insertBefore(screen,nav);
  $('party-back').onclick=()=>menus.back();$('party-create').onclick=()=>setParty('create',{name:menus.frontier.profile.name});$('party-join').onclick=()=>setParty('join',{name:menus.frontier.profile.name,code:$('party-code').value.trim()});$('party-ready').onclick=()=>setParty('ready',{ready:!party.state?.members.find(m=>m.id===party.state.you)?.ready});$('party-start').onclick=()=>setParty('start',{});$('party-leave').onclick=()=>setParty('leave',{});
  let saved=readLocal('BlockRealm.servers.v1',[]);if(!Array.isArray(saved))saved=[];saved=saved.filter(v=>typeof v==='string'&&serverAddress(v)).slice(0,30);
  const draw=()=>{const list=$('server-list');list.replaceChildren();if(!saved.length){list.textContent='No saved servers.';return;}for(const address of saved){const row=document.createElement('div');row.className='social-member';const a=document.createElement('a');a.href=address;a.textContent=address;a.rel='noopener';a.target='_blank';const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{saved=saved.filter(v=>v!==address);writeLocal('BlockRealm.servers.v1',saved);draw();};row.append(a,b);list.append(row);}};
  $('server-add').onclick=()=>{const a=serverAddress($('server-address').value.trim());if(!a){$('server-message').textContent='Enter an HTTP or HTTPS server origin, without a path.';return;}if(saved.includes(a)){ $('server-message').textContent='Already saved.';return;}if(saved.length>=30)return;saved.push(a);writeLocal('BlockRealm.servers.v1',saved);$('server-address').value='';$('server-message').textContent='Server address saved.';draw();};draw();
+
+ const registryURL='https://raw.githubusercontent.com/GamerzArtist/blockrealm-legacy/main/frontier/server/directory.json';
+ const directory=$('global-list'),roomList=$('global-rooms');
+ async function refreshDirectory(){
+   directory.replaceChildren();directory.textContent='Loading GitHub directory…';
+   try{
+     const response=await fetch(registryURL,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+     if(!response.ok)throw Error('Directory unavailable');
+     const data=await response.json();if(data.schema!==1||data.protocol!==1||!Array.isArray(data.servers))throw Error('Invalid directory format');
+     directory.replaceChildren();let count=0;
+     for(const entry of data.servers.slice(0,20)){
+       const origin=serverAddress(entry?.origin);if(!origin||!origin.startsWith('https://')||!(/^[a-f0-9]{40}$/.test(entry.build||''))||!(/^[a-f0-9]{64}$/.test(entry.sha256||'')))continue;
+       count++;const row=document.createElement('div');row.className='social-member';const name=document.createElement('span');name.textContent=String(entry.name||origin).slice(0,64);const state=document.createElement('small');state.textContent='Checking…';row.append(name,state);directory.append(row);
+       try{const res=await fetch(origin+'/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)});const h=await res.json();if(!res.ok||h.protocol!==1||h.build!==entry.build||h.contentHash!==entry.sha256){state.textContent='Build mismatch';continue;}state.textContent='Online · '+h.rooms+' rooms';const link=document.createElement('a');link.href=origin;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open';row.append(link);}catch{state.textContent='Offline / waking';}
+     }
+     if(!count)directory.textContent='No verified public server is registered yet. Private LAN hosting still works.';
+   }catch(e){directory.textContent='Could not load the public directory. Try again later.';}
+ }
+ $('global-refresh').onclick=refreshDirectory;
+ // Public room listing is only available when the operator explicitly enables it.
+ async function publicRooms(){
+   if(!['http:','https:'].includes(location.protocol))return;
+   try{const h=await fetch('/api/health',{signal:AbortSignal.timeout(3500)}).then(r=>r.json());if(h.protocol!==1||!h.publicDirectory)return;
+   const group=document.createElement('div');group.className='social-section';const title=document.createElement('h3');title.textContent='Open arenas on this server';group.append(title);
+   const create=document.createElement('button');create.textContent='Create public arena';create.onclick=()=>setParty('create',{name:menus.frontier.profile.name,public:true});group.append(create);
+   const rows=document.createElement('div');group.append(rows);const update=async()=>{try{const r=await fetch('/api/public/rooms',{signal:AbortSignal.timeout(3500)});if(!r.ok)return;const d=await r.json();rows.replaceChildren();for(const item of d.rooms||[]){if(!/^[A-F0-9]{10}$/.test(item.code))continue;const b=document.createElement('button');b.textContent='Join arena · '+item.players+'/'+item.maxPlayers;b.onclick=()=>setParty('join',{name:menus.frontier.profile.name,code:item.code});rows.append(b);}if(!rows.childNodes.length)rows.textContent='No open arenas.';}catch{}};
+   const refresh=document.createElement('button');refresh.textContent='Refresh arenas';refresh.onclick=update;group.append(refresh);roomList.replaceChildren(group);await update();
+   }catch{}
+ }
+ publicRooms();
+
  const hud=document.createElement('div');hud.id='arena-hud';hud.className='hidden';$('hud').append(hud);
- const old=menus.frontier.onScreen.bind(menus.frontier);menus.frontier.onScreen=function(name){old(name);if(name==='network'&&engine.panorama){nav.classList.remove('hidden');document.querySelector('.fr-top').classList.remove('hidden');renderParty();$('party-server-status').textContent='Offline edition · open a hosted server to play.';if(['http:','https:'].includes(location.protocol))fetch('/api/health',{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(v=>{if(v.protocol===1){$('party-server-status').textContent='Connected · '+v.name;const badge=document.querySelector('.fr-offline');if(badge)badge.replaceChildren(document.createElement('i'),document.createTextNode('Server connected'));}}).catch(()=>{});}};
+ const old=menus.frontier.onScreen.bind(menus.frontier);menus.frontier.onScreen=function(name){old(name);if(name==='network'&&engine.panorama){nav.classList.remove('hidden');document.querySelector('.fr-top').classList.remove('hidden');renderParty();$('party-server-status').textContent='Offline edition · open a hosted server to play.';if(['http:','https:'].includes(location.protocol))fetch('/api/health',{signal:AbortSignal.timeout(2500)}).then(r=>r.json()).then(v=>{if(v.protocol===1){if(/^[a-f0-9]{40}$/.test(v.build||''))party.build=v.build;$('party-server-status').textContent='Connected · '+v.name;const badge=document.querySelector('.fr-offline');if(badge)badge.replaceChildren(document.createElement('i'),document.createTextNode('Server connected'));}}).catch(()=>{});}};
  // Extra local identity slots: never misrepresent them as online accounts.
  const pr=$('screen-profile');const switcher=document.createElement('div');switcher.className='social-section';switcher.innerHTML='<h3>Local profiles</h3><div class="social-row"><select id="profile-library" aria-label="Saved local profiles"></select><button id="profile-load">Use profile</button><button id="profile-new">New</button></div><p>Profiles remain on this device. Online authentication is not configured.</p>';pr.insertBefore(switcher,pr.querySelector('.fr-profile-grid'));
  let profiles=readLocal('BlockRealm.profiles.v1',[]);if(!Array.isArray(profiles))profiles=[];profiles=profiles.filter(v=>v&&typeof v.name==='string'&&v.name.length<=24&&FR_COLORS.includes(v.color)).slice(0,24);

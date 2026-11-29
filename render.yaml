@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: blockrealm-arena
+    runtime: node
+    plan: free
+    buildCommand: node --test frontier/server/*.test.mjs
+    startCommand: node frontier/server/server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PUBLIC_ROOMS
+        value: "false"

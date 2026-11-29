@@ -35,7 +35,19 @@ body{font-family:ui-monospace,Consolas,monospace}button,input,select{border-radi
 @media(max-height:500px) and (orientation:landscape){#front.frontier-shell .front-shell{padding:58px 4vw 74px}#front.frontier-shell .fr-top{padding:10px 4vw}.fr-brand{font-size:18px}.fr-brand svg{width:28px;height:28px}.fr-hero{min-height:225px;padding:18px;border-radius:23px}.fr-hero-top{top:12px;left:18px}.fr-hero h1{font-size:46px!important}.fr-hero .fr-subtitle{margin:8px 0 12px!important}.fr-side{padding:17px;border-radius:23px;gap:7px}.fr-recent{min-height:50px}.fr-status{margin-top:8px}#front.frontier-shell .fr-nav{bottom:8px}#front.frontier-shell .fr-nav button{min-height:38px;padding:8px 15px}#front.frontier-shell .screen.wide{max-height:calc(100dvh - 132px);padding:17px}.fr-splash-content{margin:0 auto}.fr-splash-logo{width:55px;height:55px;margin-bottom:12px}.fr-splash-content h1{font-size:48px!important}}
 @media(prefers-reduced-motion:reduce){#front.frontier-shell *{animation:none!important;transition:none!important}}
 
-</style><style>#game,#stick,#knob,#touchactions,#touchactions button,#hotbar .slot{touch-action:none;-webkit-user-select:none;user-select:none}#knob{pointer-events:none}@media(any-pointer:coarse){#touch{display:block}} </style></head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">VOXELFORGE / WILDLIGHT</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
+</style>
+<style id="frontier-echo-style">
+#front.frontier-shell{--ink:#f4f5f7;--dim:#a9aab3;--green:#d7e0ef;--line:#ffffff16;--night:#101114;background:linear-gradient(110deg,#0c0d11f0,#121519b5 57%,#10121745)}
+#front.frontier-shell .screen.wide{background:#15171bea;border-color:#ffffff13;border-radius:24px!important}#front.frontier-shell .fr-nav{background:#1a1c22e8;border-color:#ffffff18;box-shadow:0 14px 50px #0008}#front.frontier-shell .fr-nav button[aria-current=page]{background:#e1e5ef;color:#171a20}#front.frontier-shell .fr-nav button{transition:background .24s cubic-bezier(.2,.8,.2,1),color .2s,transform .15s}#front.frontier-shell button.primary{background:#e1e5ef;color:#151820;border-color:transparent}#front.frontier-shell .fr-hero{background:linear-gradient(0deg,#111419f8 0%,#141820bb 42%,#1012170d 100%);border-color:#ffffff1b}#front.frontier-shell .fr-side{background:#14171ce8;border-color:#ffffff12}#front.frontier-shell .fr-chip{background:#15171bd9;border-color:#ffffff20;color:#d6dae3}#front.frontier-shell .fr-recent-row{background:transparent}#front.frontier-shell .fr-worldicon{background:#353942}#front.frontier-shell input,#front.frontier-shell button:not(.primary):not([aria-current=page]){background-color:#22252c;color:#e1e3e9}#front.frontier-shell .fr-nav button:not([aria-current=page]){background:transparent;color:#a4a7b0}
+#front.frontier-shell .screen{animation:echo-arrive .32s cubic-bezier(.16,1,.3,1)}@keyframes echo-arrive{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.echo-select{position:relative;display:inline-flex;min-width:130px;max-width:60%;vertical-align:middle;z-index:1;flex-direction:column;gap:4px}.echo-select.open{z-index:50}.echo-select>select{position:absolute;opacity:0;pointer-events:none;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;clip-path:inset(100%)}.echo-select button.echo-trigger{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:40px;text-align:left}.echo-options{display:flex;flex-direction:column;gap:3px;background:#191c22;border:1px solid #525762;padding:5px;border-radius:12px;box-shadow:0 10px 30px #0007;animation:echo-arrive .18s ease-out;max-height:200px;overflow:auto;touch-action:pan-y}.echo-options button{min-height:34px!important;text-align:left!important;padding:8px!important;border-radius:7px!important}.echo-options button[aria-selected=true]{outline:1px solid #bfcbe5;color:#e7eeff!important}.echo-options[hidden]{display:none}.echo-select .echo-trigger:after{content:'⌄';color:#a7b4c9}.echo-select.open .echo-trigger:after{transform:rotate(180deg)}
+#front input[type=range]{appearance:none;-webkit-appearance:none;background:transparent!important;box-shadow:none;border:0!important;padding:0!important;height:32px;min-height:32px;touch-action:pan-x}#front input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:#464b55}#front input[type=range]::-webkit-slider-thumb{appearance:none;height:19px;width:19px;background:#e1e5ef;border:2px solid #252932;border-radius:50%;margin-top:-6px;box-shadow:0 2px 5px #0008}#front input[type=range]::-moz-range-thumb{height:16px;width:16px;background:#e1e5ef;border:2px solid #252932;border-radius:50%}#front input[type=checkbox]{appearance:none;width:42px;height:24px;min-height:24px!important;padding:0!important;background:#444852!important;border:0!important;border-radius:16px!important;position:relative;flex:none;transition:background .2s}#front input[type=checkbox]:before{content:'';position:absolute;left:3px;top:3px;height:18px;width:18px;border-radius:50%;background:#e5e7ed;transition:transform .2s cubic-bezier(.2,.8,.3,1)}#front input[type=checkbox]:checked{background:#7186aa!important}#front input[type=checkbox]:checked:before{transform:translateX(18px)}
+#touchactions{pointer-events:none!important;gap:7px!important;bottom:var(--touchLift,78px)!important;right:var(--touchInset,14px)!important;left:auto;transform:scale(var(--touchScale,1));transform-origin:bottom right;opacity:var(--touchOpacity,.78)}#touchactions button{pointer-events:auto;touch-action:none;border:2px solid #c4c5be99;border-radius:5px!important;min-height:44px!important;height:44px!important;background:#34373cbe;font-size:10px;box-shadow:inset 0 2px #fff2,inset 0 -2px #0007;text-shadow:1px 1px #000}#touchactions button[data-held=true],#touchactions button[aria-pressed=true]{background:#b8cba1;color:#141e12;border-color:#f0f6de;text-shadow:none}#stick{touch-action:none;bottom:var(--touchStickLift,82px)!important;left:var(--touchInset,14px)!important;right:auto;transform:scale(var(--touchScale,1));transform-origin:bottom left;opacity:var(--touchOpacity,.78);border-radius:50%!important;width:108px!important;height:108px!important;background:#272c34a0}#knob{border-radius:50%!important;width:44px;height:44px;background:#cbd2dbbb;pointer-events:none}body.touch-mirror #stick{left:auto!important;right:var(--touchInset,14px)!important;transform-origin:bottom right}body.touch-mirror #touchactions{right:auto!important;left:var(--touchInset,14px)!important;transform-origin:bottom left}#game,#stick,#knob,#touchactions,#touchactions button,#hotbar .slot{touch-action:none;-webkit-user-select:none;user-select:none}@media(any-pointer:coarse){#touch{display:block}}#hotbar{touch-action:none}#hud #weather,#hud #damage,#hud #cross{pointer-events:none}#echo-boss{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:min(330px,58vw);text-align:center;text-shadow:1px 1px #000;pointer-events:none;z-index:6;font-size:11px}#echo-boss .echo-hp{height:9px;background:#1b1d2b;border:2px solid #b5b4c8;margin:5px 0}#echo-boss .echo-hp i{display:block;height:100%;background:#75d0c9;transition:width .2s}#echo-boss .echo-status{color:#f3e6bd}#echo-boss[data-warn=true] .echo-hp i{background:#edb06a}#screen-expedition .echo-banner{padding:24px;border:1px solid #82b5bd50;border-radius:18px;background:linear-gradient(135deg,#142c38,#1b202f);margin:15px 0}#screen-expedition .echo-banner strong{font-size:20px;color:#c6e8e6}#screen-expedition button{margin:5px 0}#screen-expedition .echo-cost{color:#e3c99c}.echo-settings-note{font-size:12px;line-height:1.5;color:#adb3c0}
+@media(pointer:coarse) and (max-height:500px){#touchactions{grid-template-columns:repeat(2,50px);gap:4px!important}#touchactions button{height:34px!important;min-height:34px!important}#stick{width:88px!important;height:88px!important}#echo-boss{top:7px;width:42vw}}
+#front.frontier-shell.echo-ingame .screen.wide,#front.frontier-shell.echo-ingame .screen:not(.wide){border-radius:2px!important;background:#222620ed;border:2px solid #a0a293;box-shadow:inset 0 2px #ffffff20,0 5px 30px #0007;padding:20px;max-width:650px}#front.frontier-shell.echo-ingame .screen h2{font-family:ui-monospace,Consolas,monospace;letter-spacing:-.04em;text-shadow:2px 2px #000}#front.frontier-shell.echo-ingame .screen button:not(.echo-trigger){font-family:ui-monospace,Consolas,monospace;border-radius:2px!important;border:2px solid #171a16;box-shadow:inset 0 2px #ffffff26,inset 0 -2px #0005}#front.frontier-shell.echo-ingame .screen button.primary{background:#709e4d;color:#fff;box-shadow:inset 0 2px #b4d38a,inset 0 -2px #3b562a}#front.frontier-shell.echo-ingame .echo-select .echo-trigger,#front.frontier-shell.echo-ingame .echo-options{border-radius:2px!important}
+@media(prefers-reduced-motion:reduce){#front.frontier-shell *, .echo-options,#echo-boss .echo-hp i{animation:none!important;transition:none!important}}
+</style>
+</head><body><canvas id="game"></canvas><div id="hud"><canvas id="weather"></canvas><div id="damage"></div><div id="brand">BLOCKREALM / FRONTIER</div><div id="info"></div><button id="pause">Ⅱ</button><div id="cross"></div><div id="minebar"><i></i></div><div id="toast"></div><div id="bottom"><div id="item"></div><div id="meters"><span id="hp"></span><span id="armor"></span><span id="food"></span></div><div id="xp"><i></i></div><div id="hotbar"></div></div><div id="touch"><div id="stick"><div id="knob"></div></div><div id="touchactions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button><button id="bag">BAG</button><button id="sneaktouch" aria-label="Toggle sneak">SNEAK</button><button id="sprinttouch" aria-label="Toggle sprint">RUN</button></div></div></div>
 <div id="front" class="overlay phase-menu">
   <div class="front-shell">
     <div class="front-top"><span>VOXELFORGE</span><span>WILDLIGHT / 0.3</span></div>
@@ -100,7 +112,7 @@ const I = Object.fromEntries(ITEM.map(i => [i.id, i]));
 const nonSolid = new Set([0, 9, 18, 19, 25, 30, 31, 32, 37, 39, 40, 41, 47, 48, 49, 51, 52, 53, 54]);
 const solid = v => !nonSolid.has(v);
 const liquid = v => v === 9 || v === 18;
-const normDim = d => ['surface', 'ember', 'void'].includes(d) ? d : 'surface';
+const normDim = d => ['surface', 'ember', 'void', 'echo'].includes(d) ? d : 'surface';
 function hash(x, y = 0, z = 0, s = 0) { let n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177) ^ Math.imul(s | 0, 1597334677); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
 function seedOf(t) {
     let h = 2166136261;
@@ -125,6 +137,10 @@ function workerMain() {
             return [floor(39 + hill * 17 + detail * 8), 9];
         if (d === 'void')
             return [floor(42 + hill * 12 + detail * 6), 10, cont];
+        if (d === 'echo') {
+            const shelf=floor((hill*.72+cont*.28)*5)*5;
+            return [floor(70+shelf+detail*4),11,cont];
+        }
         if (generationOptions.type === 'Superflat')
             return [68, 0];
         let b = cont < .32 ? 7 : temp < .27 ? 3 : temp > .72 && hum < .43 ? 2 : temp > .69 && hum > .66 ? 4 : hum > .77 && cont < .53 ? 5 : cont > .72 ? 6 : temp > .57 && hum < .3 ? 8 : hum > .49 ? 1 : 0;
@@ -158,7 +174,13 @@ function workerMain() {
                 let bottom = d === 'void' ? h - 10 : 0;
                 for (let y = bottom; y <= max(h, d === 'surface' ? SEA : d === 'ember' ? 43 : 0); y++) {
                     let v = 3;
-                    if (d === 'void')
+                    if (d === 'echo') {
+                        if(y===0)v=10;
+                        else if(y===h)v=28;
+                        else if(y>=h-3)v=26;
+                        else v=hash(X,y,Z,s+211)>.982?14:3;
+                    }
+                    else if (d === 'void')
                         v = 28;
                     else if (y === 0 || y < 3 && hash(X, y, Z, s) < .5)
                         v = 10;
@@ -277,6 +299,18 @@ function workerMain() {
                         set(X, h + 4, Z, d === 'ember' ? 39 : 14);
                     }
                 }
+        if(d==='echo') {
+            for(let Z=oz-2;Z<oz+S+2;Z++)for(let X=ox-2;X<ox+S+2;X++){
+                const [h]=col(X,Z,s,d),r=hash(X,0,Z,s+214);
+                if(r<.016 && Math.hypot(X-8,Z-8)>12){
+                    const length=3+floor(hash(X,2,Z,s+217)*7);
+                    for(let yy=1;yy<=length;yy++){
+                        set(X,h+yy,Z,yy===length?14:24);
+                        if(yy<length-1 && yy%2===0){set(X+1,h+yy,Z,28);set(X,h+yy,Z-1,28);}
+                    }
+                }
+            }
+        }
         for (let e of edits)
             set(e[0], e[1], e[2], e[3]);
         return [a, top];
@@ -622,7 +656,7 @@ vec3 film(vec3 x){x=max(x,0.);return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14)
 vec3 displayColor(vec3 c){return pow(film(c),vec3(.454545));}
 vec3 skyLight(vec3 d,vec3 sun,float day,float storm){float h=max(d.y,0.),sd=max(dot(d,sun),0.),twilight=exp(-abs(sun.y)*4.5);vec3 zen=mix(vec3(.007,.014,.043),vec3(.025,.105,.36),day);vec3 horizon=mix(vec3(.025,.04,.086),vec3(.25,.43,.68),day);vec3 c=mix(horizon,zen,pow(h,.4));c+=vec3(.74,.24,.065)*twilight*pow(sd,5.)*exp(-h*2.);c+=vec3(1.,.65,.32)*pow(sd,16.)*(.06+twilight*.24);return mix(c,vec3(.24,.31,.36)*(.25+.75*day),storm*.65);}
 
-void main(){vec2 s=(uv*2.-1.)*vec2(aspect,1.)*tanFov;vec3 d=normalize(forward+right*s.x+up*s.y);float h=max(0.,d.y),sd=max(0.,dot(d,sunDir));vec3 c=skyLight(d,sunDir,daylight,storm);if(dimension==1)c=mix(vec3(.15,.028,.011),vec3(.025,.005,.014),h);else if(dimension==2)c=mix(vec3(.055,.025,.10),vec3(.009,.005,.034),h);else{float disc=smoothstep(.99945,.99972,sd)*smoothstep(-.04,.04,sunDir.y);c+=vec3(9.,6.4,3.4)*disc+vec3(1.8,1.05,.42)*pow(sd,220.)*.46*(1.-storm*.8);float md=dot(d,-sunDir),m=smoothstep(.9991,.9995,md),mask=dot(d,normalize(cross(sunDir,vec3(0,0,1))))*24.+cos(phase*6.283);c+=vec3(.72,.85,1.)*m*smoothstep(-.25,.2,mask)*(1.-daylight);vec2 stars=d.xz/max(.22,d.y+.4)*350.;float star=hash21(floor(stars)),sparkle=1.-smoothstep(.02,.12,length(fract(stars)-.5));c+=vec3(.45,.58,.85)*step(.992,star)*sparkle*(1.-daylight)*smoothstep(.03,.25,h)*(.65+.35*sin(clock*1.8+star*81.));if(fancy&&clouds&&d.y>.018){vec2 q=d.xz/max(.12,d.y)*1.65+vec2(clock*.010,clock*.003);float a=fbm(q+vec2(fbm(q*.66),fbm(q*.66+12.))*.85),cover=smoothstep(.48-storm*.12,.65-storm*.08,a)*smoothstep(.085,.32,h),lit=smoothstep(-.025,.09,a-fbm(q+sunDir.xz*.22));vec3 cloud=mix(vec3(.32,.40,.53),vec3(1.10,1.07,1.02),lit)*(.13+.87*daylight);cloud=mix(cloud,vec3(.93,.49,.24),exp(-abs(sunDir.y)*5.)*.55*lit);c=mix(c,cloud,cover*.91);}}if(underwater)c=mix(c,vec3(.014,.095,.14),.88);frag=vec4(displayColor(c),1.);}
+void main(){vec2 s=(uv*2.-1.)*vec2(aspect,1.)*tanFov;vec3 d=normalize(forward+right*s.x+up*s.y);float h=max(0.,d.y),sd=max(0.,dot(d,sunDir));vec3 c=skyLight(d,sunDir,daylight,storm);if(dimension==1)c=mix(vec3(.15,.028,.011),vec3(.025,.005,.014),h);else if(dimension==2)c=mix(vec3(.055,.025,.10),vec3(.009,.005,.034),h);else if(dimension==3){float veil=pow(max(0.,sin(d.x*11.+d.z*5.+h*4.+clock*.12)),8.)*smoothstep(.08,.7,h);c=mix(vec3(.055,.19,.21),vec3(.006,.025,.065),h)+vec3(.08,.37,.28)*veil;}else{float disc=smoothstep(.99945,.99972,sd)*smoothstep(-.04,.04,sunDir.y);c+=vec3(9.,6.4,3.4)*disc+vec3(1.8,1.05,.42)*pow(sd,220.)*.46*(1.-storm*.8);float md=dot(d,-sunDir),m=smoothstep(.9991,.9995,md),mask=dot(d,normalize(cross(sunDir,vec3(0,0,1))))*24.+cos(phase*6.283);c+=vec3(.72,.85,1.)*m*smoothstep(-.25,.2,mask)*(1.-daylight);vec2 stars=d.xz/max(.22,d.y+.4)*350.;float star=hash21(floor(stars)),sparkle=1.-smoothstep(.02,.12,length(fract(stars)-.5));c+=vec3(.45,.58,.85)*step(.992,star)*sparkle*(1.-daylight)*smoothstep(.03,.25,h)*(.65+.35*sin(clock*1.8+star*81.));if(fancy&&clouds&&d.y>.018){vec2 q=d.xz/max(.12,d.y)*1.65+vec2(clock*.010,clock*.003);float a=fbm(q+vec2(fbm(q*.66),fbm(q*.66+12.))*.85),cover=smoothstep(.48-storm*.12,.65-storm*.08,a)*smoothstep(.085,.32,h),lit=smoothstep(-.025,.09,a-fbm(q+sunDir.xz*.22));vec3 cloud=mix(vec3(.32,.40,.53),vec3(1.10,1.07,1.02),lit)*(.13+.87*daylight);cloud=mix(cloud,vec3(.93,.49,.24),exp(-abs(sunDir.y)*5.)*.55*lit);c=mix(c,cloud,cover*.91);}}if(underwater)c=mix(c,vec3(.014,.095,.14),.88);frag=vec4(displayColor(c),1.);}
 `);
         this.line = this.program(`#version 300 es
  layout(location=0) in vec3 p;uniform mat4 vp;void main(){gl_Position=vp*vec4(p,1.);}`, `#version 300 es
@@ -808,7 +842,7 @@ float shafts(vec2 p){if(sunVisible<.5||underwater)return 0.;vec2 aspect=vec2(res
         let g = this.g, eye = p.renderEye || Physics.eye(p), d = direction(p), r = [Math.cos(p.yaw), 0, Math.sin(p.yaw)], up = [-Math.sin(p.yaw) * Math.sin(p.pitch), Math.cos(p.pitch), Math.cos(p.yaw) * Math.sin(p.pitch)], aspect = this.canvas.width / this.canvas.height, vp = mul(perspective(p.renderFov ?? 1.22, aspect, .05, world.distance * 25 + 100), view(p, eye)), t = world.time, sun = [Math.cos(t * 6.283) * .86, Math.sin(t * 6.283), .34], day = clamp(sun[1] * 1.5 + .22, .06, 1);
         if (world.dim !== 'surface')
             day = .35;
-        let fog = world.dim === 'ember' ? [.28, .10, .07] : world.dim === 'void' ? [.13, .095, .19] : [lerp(.10, .76, day), lerp(.13, .86, day), lerp(.21, .96, day)];
+        let fog = world.dim === 'ember' ? [.28, .10, .07] : world.dim === 'void' ? [.13, .095, .19] : world.dim==='echo' ? [.085,.26,.28] : [lerp(.10, .76, day), lerp(.13, .86, day), lerp(.21, .96, day)];
         if (world.weather !== 'clear' && world.dim === 'surface')
             fog = fog.map((v, i) => lerp(v, [.34, .41, .45][i], .46));
         let wet = world.get(Math.floor(eye[0]), Math.floor(eye[1]), Math.floor(eye[2])) === 9;
@@ -832,7 +866,7 @@ float shafts(vec2 p){if(sunVisible<.5||underwater)return 0.;vec2 aspect=vec2(res
             g.uniform3fv(U(n), v);
         for (let [n, v] of Object.entries({ aspect, clock, daylight: day, phase: world.days / 8, tanFov: Math.tan((p.renderFov ?? 1.22) / 2) }))
             g.uniform1f(U(n), v);
-        g.uniform1i(U('dimension'), ['surface', 'ember', 'void'].indexOf(world.dim));
+        g.uniform1i(U('dimension'), ['surface', 'ember', 'void', 'echo'].indexOf(world.dim));
         g.uniform1i(U('fancy'), this.enhanced);
         g.uniform1i(U('clouds'), settings.clouds);
         g.uniform1f(U('storm'),storm);
@@ -855,7 +889,7 @@ float shafts(vec2 p){if(sunVisible<.5||underwater)return 0.;vec2 aspect=vec2(res
         if(this.targets){g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.targets.copy.color);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,this.targets.copy.depth);}
         g.uniform1f(U('storm'),storm);
         g.uniform1i(U('underwater'),wet);
-        g.uniform1i(U('dimension'),['surface','ember','void'].indexOf(world.dim));
+        g.uniform1i(U('dimension'),['surface','ember','void','echo'].indexOf(world.dim));
         g.uniform1i(U('renderLevel'),this.enhanced?['Low','Medium','High','Ultra'].indexOf(this.quality):0);
         g.uniform2f(U('resolution'), this.canvas.width, this.canvas.height);
         for (let i = 0; i < 2; i++) {
@@ -1510,7 +1544,7 @@ function raycast(w, p, max = CFG.REACH) {
     return null;
 }
 // === Entities and particles ===
-const MOB = [['Grazer', 55, 1.15, 10, 111, false], ['Boar', 56, .85, 8, 111, false], ['Woolling', 57, 1.05, 9, 121, false], ['Fowl', 58, .60, 4, 111, false], ['Hollow', 59, 1.75, 14, 111, true], ['Bone archer', 60, 1.75, 12, 120, true], ['Moss bomber', 61, 1.55, 12, 107, true], ['Cave crawler', 62, .65, 12, 114, true], ['Rift walker', 63, 2.7, 20, 123, true], ['Ember brute', 64, 1.9, 24, 122, true], ['Void wyrm', 65, 3.0, 80, 123, true], ['Ash wraith', 64, 2.4, 65, 122, true]];
+const MOB = [['Grazer', 55, 1.15, 10, 111, false], ['Boar', 56, .85, 8, 111, false], ['Woolling', 57, 1.05, 9, 121, false], ['Fowl', 58, .60, 4, 111, false], ['Hollow', 59, 1.75, 14, 111, true], ['Bone archer', 60, 1.75, 12, 120, true], ['Moss bomber', 61, 1.55, 12, 107, true], ['Cave crawler', 62, .65, 12, 114, true], ['Rift walker', 63, 2.7, 20, 123, true], ['Ember brute', 64, 1.9, 24, 122, true], ['Void wyrm', 65, 3.0, 80, 123, true], ['Ash wraith', 64, 2.4, 65, 122, true], ['Echo Sentinel', 65, 2.8, 120, 123, true]];
 function geomBox(out, x, y, z, w, h, d, id) {
     let lo = [x - w / 2, y, z - d / 2], hi = [x + w / 2, y + h, z + d / 2];
     for (let ax = 0; ax < 3; ax++)
@@ -1536,14 +1570,14 @@ class Entities {
         if (t % 100 === 0 && this.list.length < CFG.MAX_ENTITIES && engine.rules.doMobSpawning) {
             let r = hash(t, 0, 0, w.seed), a = r * Math.PI * 2, rad = 12 + hash(t, 1, 0, w.seed) * 19, x = Math.floor(p.x + Math.sin(a) * rad), z = Math.floor(p.z + Math.cos(a) * rad);
             if (w.ready({ x, z })) {
-                let y = w.surface(x, z), night = Math.sin(w.time * 6.283) < .05, type = w.dim === 'ember' ? 9 : w.dim === 'void' ? (this.list.some(e => e.type === 10) ? 8 : 10) : night ? 4 + Math.floor(hash(t, 2, 0, w.seed) * 5) : Math.floor(hash(t, 2, 0, w.seed) * 4);
+                let y = w.surface(x, z), night = Math.sin(w.time * 6.283) < .05, type = w.dim === 'echo' ? 8 : w.dim === 'ember' ? 9 : w.dim === 'void' ? (this.list.some(e => e.type === 10) ? 8 : 10) : night ? 4 + Math.floor(hash(t, 2, 0, w.seed) * 5) : Math.floor(hash(t, 2, 0, w.seed) * 4);
                 if (w.get(x, y, z) === 0 && !liquid(w.get(x, y - 1, z)) && !(w.options.difficulty === 'Peaceful' && MOB[type][5]))
                     this.spawn(type, x + .5, y, z + .5);
             }
         }
         for (let e of this.list) {
             let m = MOB[e.type], dx = p.x - e.x, dz = p.z - e.z, dist = Math.hypot(dx, dz), hostile = m[5] && isSurvival(p);
-            if (dist > 75) {
+            if (dist > 75 && e.type!==12) {
                 e.hp = 0;
                 e.far = true;
                 continue;
@@ -1557,7 +1591,7 @@ class Entities {
                 e.yaw = hash(t, e.type, Math.floor(e.x), w.seed) * 6.28;
                 e.walk = hash(t, 4, e.type, w.seed) > .25 ? 1 : 0;
             }
-            if (hostile && dist < 1.65 && Math.abs(p.y - e.y) < 2 && e.cool <= 0) {
+            if (e.type!==12 && hostile && dist < 1.65 && Math.abs(p.y - e.y) < 2 && e.cool <= 0) {
                 e.cool = 1.2;
                 if (e.type === 6) {
                     w.explode(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z), 3, this);
@@ -1575,7 +1609,7 @@ class Entities {
             if (e.type === 10 || e.type === 11) {
                 e.y += clamp(p.y + 2 - e.y, -1, 1) * CFG.TICK * .6;
             }
-            let speed = hostile ? 2.2 : 1.25, xx = e.x + Math.sin(e.yaw) * CFG.TICK * speed * e.walk, zz = e.z + Math.cos(e.yaw) * CFG.TICK * speed * e.walk;
+            let speed = e.type===12&&e.echoWindup>0?0:hostile ? 2.2 : 1.25, xx = e.x + Math.sin(e.yaw) * CFG.TICK * speed * e.walk, zz = e.z + Math.cos(e.yaw) * CFG.TICK * speed * e.walk;
             let X = Math.floor(xx), Z = Math.floor(zz), Y = Math.floor(e.y);
             if (solid(w.get(X, Y, Z))) {
                 if (!solid(w.get(X, Y + 1, Z)) && !solid(w.get(X, Y + 2, Z))) {
@@ -1590,7 +1624,7 @@ class Entities {
                 e.x = xx;
                 e.z = zz;
             }
-            if (!solid(w.get(Math.floor(e.x), Math.floor(e.y - .05), Math.floor(e.z))) && e.type < 10)
+            if (!solid(w.get(Math.floor(e.x), Math.floor(e.y - .05), Math.floor(e.z))) && (e.type < 10 || e.type===12))
                 e.y -= .22;
             if (e.y < 0)
                 e.hp = 0;
@@ -1598,6 +1632,7 @@ class Entities {
                 e.breed--;
         }
         for (let e of this.list.filter(e => e.hp <= 0 && !e.far)) {
+            if(e.type===12){engine.achieve('echo_sentinel','Echo Sentinel defeated');inv.add(110,6);p.xp+=30;toast('Echo Sentinel defeated — six crystals recovered');}
             inv.add(MOB[e.type][4], 1 + Math.floor(hash(t, e.type, 0) * 2));
             p.xp += MOB[e.type][5] ? 7 : 2;
             ui.refresh();
@@ -1616,7 +1651,7 @@ class Entities {
         let o = Physics.eye(p), d = direction(p), best = null, dist = 4;
         for (let e of this.list) {
             let v = [e.x - o[0], e.y + MOB[e.type][2] * .55 - o[1], e.z - o[2]], t = dot(v, d);
-            if (t > 0 && t < dist && Math.hypot(...v.map((x, i) => x - d[i] * t)) < .8) {
+            if (t > 0 && t < dist && Math.hypot(...v.map((x, i) => x - d[i] * t)) < (e.type===12?1.25:.8)) {
                 best = e;
                 dist = t;
             }
@@ -1625,6 +1660,7 @@ class Entities {
     }
     attack(e, p) {
         let s = inv.held(), i = I[s?.id];
+        if(e.type===12 && e.echoWindup>0){toast('Shield raised — wait for the pulse');return;}
         e.hp -= i?.type === 'sword' ? 2 + i.tier * 2 : 2;
         e.x += Math.sin(p.yaw) * .5;
         e.z -= Math.cos(p.yaw) * .5;
@@ -2214,7 +2250,7 @@ const MODE = Object.freeze({ survival: 'Survival', creative: 'Creative', hardcor
 const isSurvival = player => player.mode === 'survival' || player.mode === 'hardcore';
 const isImmune = player => player.mode === 'creative' || player.mode === 'spectator';
 const DEFAULT_KEYS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sneak: 'ShiftLeft', sprint: 'ControlLeft', inventory: 'KeyE', drop: 'KeyQ', swap: 'KeyF', perspective: 'F5', debug: 'F3', hud: 'F1', screenshot: 'F2', chat: 'KeyT', animation: 'F6' });
-const DEFAULT_SETTINGS = Object.freeze({ distance: 3, fov: 75, sensitivity: 100, quality: 'Medium', adaptive: true, shaders: true, shadows: true, clouds: true, particles: true, animation: 'High', master: 65, music: 45, sfx: 80, ambient: 65, gui: 100, bobbing: true, bindings: DEFAULT_KEYS });
+const DEFAULT_SETTINGS = Object.freeze({ distance: 3, fov: 75, sensitivity: 100, quality: 'Medium', adaptive: true, shaders: true, shadows: true, clouds: true, particles: true, animation: 'High', master: 65, music: 45, sfx: 80, ambient: 65, gui: 100, bobbing: true, touchLook:100, invertTouchY:false, touchScale:100, touchOpacity:78, touchMirror:false, touchInset:14, touchLift:78, touchStickLift:82, bindings: DEFAULT_KEYS });
 function readSettings() {
     let saved = {};
     try {
@@ -2239,6 +2275,7 @@ function applySettings() {
     if (world)
         world.distance = settings.distance;
     document.documentElement.style.setProperty('--gui', settings.gui / 100);
+    applyTouchLayout();
     if (audio.master)
         audio.master.gain.value = settings.master / 100 * .48;
     if (audio.buses)
@@ -2623,7 +2660,13 @@ function legacyMobRig(type) {
         return mobRigs.get(type);
     const m = MOB[type], h = m[2], id = m[1], quad = type < 4 || type === 7;
     let bones;
-    if (quad) {
+    if (type===12) {
+        bones=[new Bone('body',null,[0,1.05,0],[[0,0,0,.85,1,.65,65],[0,.22,-.38,.38,.38,.18,14],[0,.7,0,1.25,.18,.75,63]]),
+        new Bone('head','body',[0,1.0,0],[[0,0,0,.65,.58,.65,65],[0,.25,-.34,.45,.10,.06,14],[-.4,.38,0,.14,.46,.14,63],[.4,.38,0,.14,.46,.14,63]]),
+        new Bone('armR','body',[.76,.78,0],[[0,-.85,0,.33,.92,.38,65],[0,-1.05,-.15,.45,.24,.54,14]]),new Bone('armL','body',[-.76,.78,0],[[0,-.85,0,.33,.92,.38,65],[0,-1.05,-.15,.45,.24,.54,14]]),
+        new Bone('legR',null,[.30,1.05,0],[[0,-.87,0,.35,.9,.38,65],[0,-1.05,-.12,.48,.2,.66,63]]),new Bone('legL',null,[-.30,1.05,0],[[0,-.87,0,.35,.9,.38,65],[0,-1.05,-.12,.48,.2,.66,63]]),
+        new Bone('wingL','body',[-.8,.6,.22],[[-.42,0,0,.8,.13,.2,14],[-.77,.06,0,.22,.68,.20,65]]),new Bone('wingR','body',[.8,.6,.22],[[.42,0,0,.8,.13,.2,14],[.77,.06,0,.22,.68,.20,65]])];
+    } else if (quad) {
         bones = [new Bone('body', null, [0, h * .26, 0], [[0, 0, 0, .8, h * .54, 1, id]]), new Bone('head', 'body', [0, h * .40, .45], [[0, 0, 0, .5, h * .35, .48, id]])];
         for (const [i, x, z] of [[0, -.28, -.32], [1, .28, -.32], [2, -.28, .32], [3, .28, .32]])
             bones.push(new Bone('leg' + i, 'body', [x, 0, z], [[0, -h * .26, 0, .19, h * .33, .19, id]]));
@@ -2681,6 +2724,7 @@ Entities.prototype.geometry = function () {
         rig.evaluate(mul(translation(x, y, z), rotation(0, yaw, 0)), pose);
         rig.geometry(out);
     }
+    if(world.dim==='echo'){const b=this.list.find(e=>e.type===12&&e.echoWindup>0);if(b){const radius=b.echoPhase===3?3.8:3.1;for(let i=0;i<32;i++){const a=i*Math.PI/16;const x=b.echoX+Math.cos(a)*radius,z=b.echoZ+Math.sin(a)*radius;const y=world.surface(Math.floor(x),Math.floor(z));if(y<380&&Math.abs(y-b.echoY)<5)rigBox(out,translation(x,y+.025,z),0,0,0,.35,.07,.35,14);}}}
     if (settings.particles)
         for (const e of this.particles)
             geomBox(out, e.x, e.y, e.z, .10, .10, .10, e.id);
@@ -2709,9 +2753,9 @@ async function importWorld(file){
     const validStack=slot=>slot===null||slot===undefined||typeof slot==='object'&&I[slot.id]&&Number.isInteger(slot.n)&&slot.n>=1&&slot.n<=64;
     for(const slot of r.inventory)if(!validStack(slot))throw Error('Invalid item stack.');
     for(const slot of [r.offhand,r.cursor,r.armor])if(!validStack(slot))throw Error('Invalid equipment stack.');
-    if(r.dim&&!['surface','ember','void'].includes(r.dim))throw Error('Unknown dimension.');
+    if(r.dim&&!['surface','ember','void','echo'].includes(r.dim))throw Error('Unknown dimension.');
     for(const key of ['edits','containers','simulation'])if(r[key]!==undefined&&(!Array.isArray(r[key])||r[key].some(pair=>!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string')))throw Error('Malformed '+key+' table.');
-    for(const [chunk,edits] of r.edits||[]){if(!/^(surface|ember|void):-?\d+,-?\d+$/.test(chunk)||!edits||typeof edits!=='object'||Array.isArray(edits))throw Error('Invalid edited chunk.');for(const [pos,id] of Object.entries(edits)){if(!/^-?\d+,\d+,-?\d+$/.test(pos)||!Number.isInteger(id)||id<0||id>=B.length)throw Error('Invalid edited block.');}}
+    for(const [chunk,edits] of r.edits||[]){if(!/^(surface|ember|void|echo):-?\d+,-?\d+$/.test(chunk)||!edits||typeof edits!=='object'||Array.isArray(edits))throw Error('Invalid edited chunk.');for(const [pos,id] of Object.entries(edits)){if(!/^-?\d+,\d+,-?\d+$/.test(pos)||!Number.isInteger(id)||id<0||id>=B.length)throw Error('Invalid edited block.');}}
     if(r.mobs!==undefined&&(!Array.isArray(r.mobs)||r.mobs.length>1000||r.mobs.some(m=>!m||!MOB[m.type]||!['x','y','z','yaw'].every(k=>Number.isFinite(m[k])))))throw Error('Invalid creature data.');
     if(r.drops!==undefined&&(!Array.isArray(r.drops)||r.drops.length>10000))throw Error('Invalid dropped-item data.');
     r.player.hp=clamp(Number(r.player.hp??20)||0,0,20);r.player.food=clamp(Number(r.player.food??20)||0,0,20);r.player.air=clamp(Number(r.player.air??20)||0,0,20);
@@ -2804,7 +2848,7 @@ class Menus {
     renderSettings() {
         const holder = $('settingsfields');
         holder.replaceChildren();
-        const groups = [['Video', [['distance', 'Render distance', 2, 8, 1, ' chunks'], ['fov', 'Field of view', 50, 110, 1, '°'], ['quality', 'Graphics quality', ['Low', 'Medium', 'High', 'Ultra']], ['adaptive', 'Adaptive resolution'], ['shaders', 'Enhanced shaders'], ['shadows', 'Cascaded shadows'], ['clouds', 'Clouds'], ['particles', 'Particles'], ['animation', 'Animation quality', ['Low', 'High']], ['bobbing', 'View bobbing']]], ['Input and interface', [['sensitivity', 'Mouse sensitivity', 25, 250, 5, '%'], ['gui', 'HUD scale', 75, 125, 5, '%']]], ['Audio', [['master', 'Master', 0, 100, 5, '%'], ['music', 'Music', 0, 100, 5, '%'], ['sfx', 'Effects', 0, 100, 5, '%'], ['ambient', 'Ambient', 0, 100, 5, '%']]]];
+        const groups = [['Video', [['distance', 'Render distance', 2, 8, 1, ' chunks'], ['fov', 'Field of view', 50, 110, 1, '°'], ['quality', 'Graphics quality', ['Low', 'Medium', 'High', 'Ultra']], ['adaptive', 'Adaptive resolution'], ['shaders', 'Enhanced shaders'], ['shadows', 'Cascaded shadows'], ['clouds', 'Clouds'], ['particles', 'Particles'], ['animation', 'Animation quality', ['Low', 'High']], ['bobbing', 'View bobbing']]], ['Input and interface', [['sensitivity', 'Mouse sensitivity', 25, 250, 5, '%'], ['gui', 'HUD scale', 75, 125, 5, '%']]], ['Pocket controls', [['touchLook','Touch look sensitivity',25,250,5,'%'],['touchScale','Control size',75,130,5,'%'],['touchOpacity','Control opacity',35,100,5,'%'],['touchInset','Horizontal inset',6,45,1,' px'],['touchLift','Action height',55,145,5,' px'],['touchStickLift','Joystick height',55,145,5,' px'],['touchMirror','Left-handed layout'],['invertTouchY','Invert vertical touch look']]], ['Audio', [['master', 'Master', 0, 100, 5, '%'], ['music', 'Music', 0, 100, 5, '%'], ['sfx', 'Effects', 0, 100, 5, '%'], ['ambient', 'Ambient', 0, 100, 5, '%']]]];
         for (const [group, fields] of groups) {
             const title = document.createElement('div');
             title.className = 'settingsgroup';
@@ -2908,7 +2952,7 @@ class Menus {
             this.show('create', true);
             this.updateMode();
         };
-        $('mode').onchange = () => this.updateMode();
+        $('mode').onchange = () => {this.updateMode();enhanceSelects();};
         $('createform').onsubmit = async (e) => {
             e.preventDefault();
             if (this.busy)
@@ -3277,14 +3321,11 @@ UI.prototype.meters = function () {
 // This isolates rebindings from physics and makes keyboard and touch equivalent.
 // ============================================================================
 class Input {
-    constructor() { this.down = new Set(); this.lastJump = 0; this.lastForward = 0; this.toggleSprint = false; this.touchSneak=false;this.touchSprint=false; this.look = null; this.stick = null; this.actionPointers = new Map(); this.bind(); }
+    constructor() { this.down = new Set(); this.lastJump = 0; this.lastForward = 0; this.toggleSprint = false; this.touchSneak=false;this.touchSprint=false; this.look = null; this.stick = null; this.holds=new Map(); this.bind(); }
     clear() {
-        // Reset all input owners before releasing capture (lostpointercapture can fire).
-        const owners=[[$('stick'),this.stick],[$('game'),this.look?.id],...Array.from(this.actionPointers,([id,pointer])=>[$(id),pointer])];
-        this.stick=null;this.look=null;this.actionPointers.clear();
-        this.down.clear();keys={};mineHeld=false;jumpHeld=false;joy=[0,0];this.toggleSprint=false;this.touchSneak=false;this.touchSprint=false;this.lastJump=0;this.lastForward=0;
-        for(const id of ['sneaktouch','sprinttouch'])$(id).setAttribute('aria-pressed','false');
-        $('knob').style.transform='';
+        const owners=[[$('stick'),this.stick],[$('game'),this.look?.id],...Array.from(this.holds,([id,pointer])=>[$(id),pointer])];
+        this.stick=null;this.look=null;this.holds.clear();this.down.clear();keys={};mineHeld=false;jumpHeld=false;joy=[0,0];this.toggleSprint=false;this.touchSneak=false;this.touchSprint=false;this.lastJump=0;this.lastForward=0;
+        for(const id of ['sneaktouch','sprinttouch'])$(id).setAttribute('aria-pressed','false');for(const id of ['jump','mine'])$(id).removeAttribute('data-held');$('knob').style.transform='';
         for(const [el,id] of owners)if(id!=null&&el.hasPointerCapture(id))try{el.releasePointerCapture(id)}catch(_){}
     }
     update() { const has = k => this.down.has(settings.bindings[k]); keys = { KeyW: has('forward'), KeyS: has('back'), KeyA: has('left'), KeyD: has('right'), Space: has('jump'), ControlLeft: has('sneak')||this.touchSneak, ShiftLeft: !this.touchSneak&&(has('sprint')||this.touchSprint||this.toggleSprint&&has('forward')) }; }
@@ -3319,7 +3360,8 @@ class Input {
             }
         });
         canvas.addEventListener('pointerdown', e => {
-            if (e.pointerType !== 'mouse' || !active || loading)
+            if(e.pointerType !== 'mouse')return;
+            if (!active || loading)
                 return;
             if (e.button === 0) {
                 mineHeld = true;
@@ -3331,12 +3373,11 @@ class Input {
                 e.preventDefault();
                 engine.pick();
             }
-            if (document.pointerLockElement !== canvas)
+            if (document.pointerLockElement !== canvas && e.pointerType !== 'touch')
                 engine.lock();
         });
         addEventListener('pointerup', e => {
-            if (e.pointerType === 'mouse' && e.button === 0)
-                mineHeld = false;
+            if (e.pointerType==='mouse' && e.button === 0) mineHeld = false;
         });
         addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')mineHeld=false;});
         document.addEventListener('visibilitychange',()=>{if(document.hidden){this.clear();if(active)engine.pause();}});
@@ -3370,52 +3411,20 @@ class Input {
                         engine.swing('mine');
                 }]]) {
             const b = $(id);
-            b.onpointerdown=e=>{
-                if(!active||loading||this.actionPointers.has(id)||e.button!==0)return;
-                e.preventDefault();this.actionPointers.set(id,e.pointerId);
-                b.setPointerCapture(e.pointerId);fn(true);
-            };
-            const finish=e=>{
-                if(this.actionPointers.get(id)!==e.pointerId)return;
-                this.actionPointers.delete(id);fn(false);
-            };
-            b.onpointerup=b.onpointercancel=b.onlostpointercapture=finish;
+            b.onpointerdown = e => {if(!active||loading||this.holds.has(id)||e.button!==0)return;e.preventDefault();this.holds.set(id,e.pointerId);b.setPointerCapture(e.pointerId);b.dataset.held='true';fn(true);};
+            const release=e=>{if(this.holds.get(id)!==e.pointerId)return;this.holds.delete(id);b.removeAttribute('data-held');fn(false);};
+            b.onpointerup=b.onpointercancel=b.onlostpointercapture=release;
         }
         const stick=$('stick');
-        const moveStick=e=>{
-            const r=stick.getBoundingClientRect(),radius=Math.max(1,Math.min(r.width,r.height)*.43);
-            let x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius;
-            const l=Math.hypot(x,y),strength=l<.12?0:Math.min(1,(l-.12)/.88);
-            joy=l?[x/l*strength,y/l*strength]:[0,0];
-            $('knob').style.transform=`translate(${joy[0]*radius*.74}px,${joy[1]*radius*.74}px)`;
-        };
-        stick.onpointerdown=e=>{
-            if(!active||loading||this.stick!==null||e.button!==0)return;
-            e.preventDefault();this.stick=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);
-        };
-        stick.onpointermove=e=>{if(this.stick===e.pointerId){e.preventDefault();moveStick(e);}};
-        const finishStick=e=>{
-            if(this.stick!==e.pointerId)return;
-            this.stick=null;joy=[0,0];$('knob').style.transform='';
-        };
-        stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=finishStick;
-        canvas.onpointerdown=e=>{
-            if(e.pointerType==='mouse'||!active||loading||this.look!==null)return;
-            e.preventDefault();
-            this.look={id:e.pointerId,x:e.clientX,y:e.clientY};
-            canvas.setPointerCapture(e.pointerId);
-        };
-        canvas.onpointermove=e=>{
-            const l=this.look;
-            if(!l||l.id!==e.pointerId||!active)return;
-            e.preventDefault();
-            const scale=.006*settings.sensitivity/100;
-            p.yaw+=(e.clientX-l.x)*scale;
-            p.pitch=clamp(p.pitch-(e.clientY-l.y)*scale,-1.54,1.54);
-            l.x=e.clientX;l.y=e.clientY;
-        };
-        const finishLook=e=>{if(this.look?.id===e.pointerId)this.look=null;};
-        canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finishLook;
+        const moveStick=e=>{const r=stick.getBoundingClientRect(),radius=Math.max(1,Math.min(r.width,r.height)*.43),x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius,l=Math.hypot(x,y),strength=l<.12?0:Math.min(1,(l-.12)/.88);joy=l?[x/l*strength,y/l*strength]:[0,0];$('knob').style.transform=`translate(${joy[0]*radius*.74}px,${joy[1]*radius*.74}px)`;};
+        stick.onpointerdown=e=>{if(!active||loading||this.stick!==null||e.button!==0)return;e.preventDefault();this.stick=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e);};
+        stick.onpointermove=e=>{if(this.stick===e.pointerId)moveStick(e);};
+        const releaseStick=e=>{if(this.stick!==e.pointerId)return;this.stick=null;joy=[0,0];$('knob').style.transform='';};
+        stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=releaseStick;
+        canvas.onpointerdown=e=>{if(e.pointerType==='mouse'||!active||loading||this.look!==null)return;e.preventDefault();this.look={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);};
+        canvas.onpointermove=e=>{const l=this.look;if(!l||l.id!==e.pointerId||!active)return;const gain=.006*settings.touchLook/100; p.yaw+=(e.clientX-l.x)*gain;p.pitch=clamp(p.pitch-(e.clientY-l.y)*gain*(settings.invertTouchY?-1:1),-1.54,1.54);l.x=e.clientX;l.y=e.clientY;};
+        const releaseLook=e=>{if(this.look?.id===e.pointerId)this.look=null;};
+        canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=releaseLook;
         $('command').onkeydown = e => {
             if (e.key === 'Enter') {
                 const text = e.target.value.trim();
@@ -3432,6 +3441,7 @@ class Input {
     }
     keydown(e) {
         const code = e.code;
+        if(e.target.closest?.('.echo-select.open'))return;
         if (engine.menus.binding) {
             e.preventDefault();
             e.stopPropagation();
@@ -3670,7 +3680,7 @@ class Engine {
         this.saving = false;
     }
     lock() {
-        if (matchMedia('(pointer:fine)').matches && !matchMedia('(pointer:coarse)').matches) {
+        if (matchMedia('(pointer:fine)').matches) {
             try {
                 const r = $('game').requestPointerLock?.();
                 r?.catch?.(() => { });
@@ -4080,10 +4090,10 @@ class Engine {
             }
             case 'dimension': {
                 const d = ({ overworld: 'surface', nether: 'ember', end: 'void' })[a[0]] || a[0];
-                if (['surface', 'ember', 'void'].includes(d))
+                if (['surface', 'ember', 'void', 'echo'].includes(d))
                     changeDim(d);
                 else
-                    say('Usage: /dimension overworld|nether|end');
+                    say('Usage: /dimension overworld|nether|end|echo');
                 break;
             }
             default: say('Unknown command. Use /help.');
@@ -4113,6 +4123,7 @@ class Engine {
         if (!this.rules.doWeatherCycle)
             world.weather = oldWeather;
         entities.tick(world, p);
+        tickEchoEncounter();
         if (world.options.difficulty === 'Peaceful')
             entities.list = entities.list.filter(e => !MOB[e.type][5]);
         if (isSurvival(p)) {
@@ -4146,7 +4157,7 @@ class Engine {
         if (portalCooldown > 0)
             portalCooldown--;
         if (p.mode !== 'spectator' && portalCooldown === 0 && world.get(Math.floor(p.x), Math.floor(p.y + .2), Math.floor(p.z)) === 25)
-            changeDim({ surface: 'ember', ember: 'void', void: 'surface' }[world.dim]);
+            changeDim({ surface: 'ember', ember: 'void', void: 'surface', echo:'surface' }[world.dim]);
     }
     frame(now) {
         const dt = clamp((now - last) / 1000, 0, .15);
@@ -4206,7 +4217,7 @@ class Engine {
         if (clock - lastHUD > .22) {
             lastHUD = clock;
             ui.meters();
-
+            updateEchoHUD();
             const ready = [...world.chunks.values()].filter(c => c.ready).length;
             $('info').textContent = debug ? `${fps.toFixed(0)} fps | ${Math.round(renderer.resolutionScale*100)}% scale | ${renderer.tris.toLocaleString()} tris\nXYZ ${p.x.toFixed(1)} / ${p.y.toFixed(1)} / ${p.z.toFixed(1)}\nChunks ${ready}/${world.chunks.size} | drawn ${renderer.meshes}\nSeed ${world.seed} | ${world.dim} | tick ${world.tickCount}\nEntities ${entities.list.length} | ${world.weather}\nAnim pose ${this.anim.cost.toFixed(2)} ms` : `${MODE[p.mode].toUpperCase()} · DAY ${world.days + 1} · ${world.weather.toUpperCase()}${p.air < 20 ? ' · AIR ' + Math.ceil(p.air) : ''}`;
             $('animstats').textContent = `State: ${this.anim.player.state}\nAction: ${this.anim.player.action || 'none'}\nBlend: ${this.anim.player.blend.toFixed(2)}\nPose CPU: ${this.anim.cost.toFixed(2)} ms\nRender CPU: ${this.anim.frameTime.toFixed(2)} ms\nPartial tick: ${this.alpha.toFixed(2)}\nBones: ${this.anim.rig.bones.length}`;
@@ -4332,7 +4343,7 @@ class FrontierLauncher {
         for(const b of this.nav.children){const current=b.dataset.dest===name;b.setAttribute('aria-current',current?'page':'false');}
         $('front').querySelector('.fr-top').classList.toggle('hidden',!hub&&name!=='splash');
         if(name==='launcher')this.home();
-        if(name==='worlds'){$('fr-search').value='';$('fr-modefilter').value='all';}
+        if(name==='worlds'){$('fr-search').value='';$('fr-modefilter').value='all';$('fr-modefilter').echoSync?.();}
         if(name==='profile'){$('fr-name').value=this.profile.name;this.draftColor=this.profile.color;$('fr-profilemessage').textContent='';this.profilePreview();}
         $('front').scrollTop=0;
     }
@@ -4355,6 +4366,44 @@ class FrontierLauncher {
 const frontierOriginalShow=Menus.prototype.show,frontierOriginalWorlds=Menus.prototype.worlds;
 Menus.prototype.show=function(name,push=false){frontierOriginalShow.call(this,name,push);this.frontier?.onScreen(name);};
 Menus.prototype.worlds=async function(){await frontierOriginalWorlds.call(this);if(this.screen!=='worlds'||!this.frontier)return;const byName=new Map(records.map(r=>[r.name,r]));for(const card of $('worldcards').querySelectorAll('.worldcard'))card.dataset.mode=byName.get(card.querySelector('h3').textContent)?.player?.mode||'survival';this.frontier.filter();};
+
+
+function applyTouchLayout(){const root=document.documentElement;for(const [k,min,max,def,unit] of [['touchScale',75,130,100,'ratio'],['touchOpacity',35,100,78,'ratio'],['touchInset',6,45,14,'px'],['touchLift',55,145,78,'px'],['touchStickLift',55,145,82,'px']]){const v=clamp(Number(settings[k])||def,min,max);root.style.setProperty('--'+k,unit==='ratio'?String(v/100):v+'px');}settings.touchLook=clamp(Number(settings.touchLook)||100,25,250);document.body.classList.toggle('touch-mirror',settings.touchMirror===true);}
+function enhanceSelects(){
+    for(const select of document.querySelectorAll('#front select')){
+        if(select.closest('.echo-select')){select.echoSync?.();continue;}
+        const box=document.createElement('span');box.className='echo-select';select.before(box);box.append(select);select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+        const button=document.createElement('button');button.type='button';button.className='echo-trigger';button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label',select.getAttribute('aria-label')||select.closest('label')?.firstChild?.textContent?.trim()||select.id);box.append(button);
+        const menu=document.createElement('span');menu.className='echo-options';menu.setAttribute('role','listbox');menu.hidden=true;box.append(menu);
+        function sync(){button.textContent=select.selectedOptions[0]?.textContent||'Choose';button.disabled=select.disabled;for(const b of menu.children)b.setAttribute('aria-selected',String(b.dataset.value===select.value));}select.echoSync=sync;
+        function close(){menu.hidden=true;box.classList.remove('open');button.setAttribute('aria-expanded','false');}
+        function open(){for(const other of document.querySelectorAll('.echo-select.open'))if(other!==box)other.echoClose?.();menu.replaceChildren();for(const opt of select.options){const b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.dataset.value=opt.value;b.disabled=opt.disabled;b.setAttribute('role','option');b.setAttribute('aria-selected',String(opt.selected));b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync();close();button.focus();};b.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close();button.focus();}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const list=[...menu.children].filter(x=>!x.disabled);list[mod(list.indexOf(b)+(e.key==='ArrowDown'?1:-1),list.length)]?.focus();}};menu.append(b);}menu.hidden=false;box.classList.add('open');button.setAttribute('aria-expanded','true');menu.querySelector('[aria-selected=true]')?.focus();}
+        box.echoClose=close;button.onclick=()=>menu.hidden?open():close();button.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open();}if(e.key==='Escape'){e.stopPropagation();close();}};select.addEventListener('change',()=>{sync();for(const other of document.querySelectorAll('#front select'))other.echoSync?.();});sync();
+    }
+}
+document.addEventListener('pointerdown',e=>{for(const box of document.querySelectorAll('.echo-select.open'))if(!box.contains(e.target))box.echoClose?.();},true);
+function installEchoUI(menus){
+    const boss=document.createElement('div');boss.id='echo-boss';boss.className='hidden';boss.innerHTML='<strong>ECHO SENTINEL</strong><div class="echo-hp"><i></i></div><div class="echo-status"></div>';$('hud').append(boss);
+    const screen=document.createElement('section');screen.id='screen-expedition';screen.className='screen wide hidden';screen.innerHTML='<div class="eyebrow">REALM EXPEDITIONS</div><h2>Echo Reach</h2><div class="echo-banner"><strong>Resonance beyond the horizon</strong><p>Explore terraced crystal wastes beneath an aurora. Challenge the Sentinel: its shield charges a shockwave before exposing its core.</p></div><p id="echo-eligibility" class="echo-cost"></p><button id="echo-enter" class="primary">Open expedition</button> <button id="echo-return">Return to surface</button> <button id="echo-back">Back</button>';document.querySelector('.front-shell').append(screen);
+    const b=document.createElement('button');b.id='echo-expedition';b.textContent='Realm expeditions';$('screen-pause').querySelector('.menu-buttons').append(b);b.onclick=()=>menus.show('expedition',true);
+    $('echo-back').onclick=()=>menus.back();$('echo-enter').onclick=()=>{if(engine.panorama||world.dim==='echo'||world.options.difficulty==='Peaceful'||p.mode==='spectator')return;if(engine.achievements.has('echo_sentinel')){toast('Expedition already completed in this world');return;}if(isSurvival(p)&&!inv.remove(110,3)){toast('Three crystals required');return;}changeDim('echo');};$('echo-return').onclick=()=>{if(!engine.panorama&&world.dim==='echo')changeDim('surface');};
+    $('screen-settings').querySelector('h2').after(Object.assign(document.createElement('p'),{className:'echo-settings-note',textContent:'Pocket controls: independent look and movement, adjustable control size, opacity, position and handedness.'}));
+    enhanceSelects();
+}
+const echoShow=Menus.prototype.show;
+Menus.prototype.show=function(name,push=false){echoShow.call(this,name,push);$('front').classList.toggle('echo-ingame',!!engine&&!engine.panorama);if(name==='expedition'){const here=world.dim==='echo',done=engine.achievements.has('echo_sentinel'),peace=world.options.difficulty==='Peaceful';$('echo-enter').disabled=here||done||peace||p.mode==='spectator'||(isSurvival(p)&&inv.count(110)<3);$('echo-return').disabled=!here;$('echo-eligibility').textContent=here?'You are in Echo Reach. Return without losing your inventory.':done?'Sentinel already defeated in this world.':peace?'Choose a non-Peaceful world to challenge the Sentinel.':isSurvival(p)?`Entry: 3 crystals · You have ${inv.count(110)}`:'Creative entry is free.';}enhanceSelects();};
+const echoRenderSettings=Menus.prototype.renderSettings;Menus.prototype.renderSettings=function(){echoRenderSettings.call(this);enhanceSelects();};
+function tickEchoEncounter(){
+    if(world.dim!=='echo'||engine.achievements.has('echo_sentinel')||world.options.difficulty==='Peaceful')return;
+    let boss=entities.list.find(e=>e.type===12&&e.hp>0);
+    if(!boss&&world.tickCount%20===0){for(const [dx,dz] of [[0,-5],[5,0],[0,5],[-5,0]]){const x=Math.floor(p.x)+dx,z=Math.floor(p.z)+dz;if(!world.ready({x,z}))continue;const y=world.surface(x,z);if(y>0&&y<380&&solid(world.get(x,y-1,z))){entities.spawn(12,x+.5,y,z+.5);boss=entities.list.at(-1);boss.echoNext=70;break;}}}
+    if(!boss)return;
+    // Shielded charge, locked target, then a vulnerable recovery window. No explosion griefing.
+    const phase=boss.hp>80?1:boss.hp>40?2:3;boss.echoPhase=phase;
+    if(boss.echoWindup>0){boss.walk=0;boss.echoWindup--;if(boss.echoWindup%5===0){const ring=phase===3?3.8:3.1;for(let i=0;i<12;i++){const a=i*Math.PI/6;entities.particles.push({x:boss.echoX+Math.cos(a)*ring,y:boss.echoY+.12,z:boss.echoZ+Math.sin(a)*ring,id:14,life:.32,vx:0,vy:0,vz:0});}}if(boss.echoWindup===0){const hit=Math.hypot(p.x-boss.echoX,p.z-boss.echoZ)<(phase===3?3.8:3.1)&&Math.abs(p.y-boss.echoY)<2.5;if(hit)damage(phase===3?6:4,false,'mob');audio.play('explosion');boss.echoNext=phase===3?32:phase===2?48:65;}}
+    else {boss.echoNext=(boss.echoNext??65)-1;if(boss.echoNext<=0&&Math.hypot(p.x-boss.x,p.z-boss.z)<18){boss.echoWindup=phase===3?24:36;boss.echoX=p.x;boss.echoY=p.y;boss.echoZ=p.z;audio.play('mob');}}
+}
+function updateEchoHUD(){const el=$('echo-boss');if(!el)return;const b=world.dim==='echo'&&entities.list.find(e=>e.type===12&&e.hp>0);el.classList.toggle('hidden',!b);if(!b)return;el.dataset.warn=String(b.echoWindup>0);el.querySelector('i').style.width=clamp(b.hp/120*100,0,100)+'%';el.querySelector('.echo-status').textContent=b.echoWindup>0?'SHIELD UP · MOVE OUT OF THE MARKED RING':`PHASE ${b.echoPhase||1} · CORE EXPOSED`;}
 
 let engine;
 try {
@@ -4387,9 +4436,12 @@ try {
         }
     });
     check('Four modes', () => Object.keys(MODE).length === 4 && isSurvival({ mode: 'hardcore' }) && isImmune({ mode: 'spectator' }));
+    check('Echo dimension registry',()=>normDim('echo')==='echo'&&MOB[12][0]==='Echo Sentinel');
     engine = new Engine();
     engine.menus.frontier = new FrontierLauncher(engine.menus);
+    installEchoUI(engine.menus);
     engine.menus.frontier.onScreen("splash");
+    enhanceSelects();
     $('status').textContent = `${tests.filter(t => t.pass).length}/${tests.length} startup checks passed · WebGL2 · offline`;
     window.VoxelForge = { CFG, tests, get world() { return world; }, get player() { return p; }, get inventory() { return inv; }, get entities() { return entities; }, get renderer() { return renderer; }, get engine() { return engine; }, get settings() { return settings; }, command: t => engine.command(t), damage, raycast, Physics, Inventory, Save, World, Chunk, Renderer, Entities, UI, Audio, LocalTransport, Clip, Rig, Animator, AnimationSystem, Engine, Menus, Input, PackCursor, CLIPS, viewMatrix: view };
     setInterval(() => {

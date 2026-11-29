@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,13 +20,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Frontier-launcher-QA
+          name: Frontier-Echo-QA
           path: launcher-qa/
           if-no-files-found: warn
-      - name: Publish standalone full browser game
-        if: success()
+      - name: Publish tested standalone browser game
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp frontier/launcher/index.html BlockRealm-Frontier.html
-          gh release create frontier-launcher-preview BlockRealm-Frontier.html --target "$GITHUB_SHA" --prerelease --title "BlockRealm Frontier — full Wildlight browser launcher" --notes "The original complete Wildlight browser implementation with a new launcher, local profiles and world management. This is the standalone offline HTML game, NOT a native Android APK. The previous native Creative preview is not feature-equivalent."
+          cp frontier/launcher/index.html BlockRealm-Frontier-Echo.html
+          tag="frontier-echo-${GITHUB_SHA:0:8}"
+          gh release create "$tag" BlockRealm-Frontier-Echo.html --target "$GITHUB_SHA" --prerelease --title "BlockRealm Frontier — Echo Reach" --notes "Full Wildlight browser game, with refined launcher, custom pocket controls, Echo Reach and Sentinel encounter. Not an Android native APK. Automated Chromium multi-touch, dimension travel, encounter, save and launcher tests required before publication."

@@ -4166,6 +4166,7 @@ class Engine {
         last = now;
         clock += dt;
         fps = lerp(fps, 1 / Math.max(.001, dt), .05);
+        if(this.panorama&&!loading)return;
         renderer.adapt(dt,now);
         world.update(p);
         if (loading) {
@@ -4524,8 +4525,9 @@ Entities.prototype.hit=function(player){
 const armoryAttack=Entities.prototype.attack;
 Entities.prototype.attack=function(e,player){
  if(!e||e.hp<=0||player.mode==='spectator'||clock<combatReady)return;
- const item=I[inv.held()?.id];combatReady=clock+(item?.delay||.48);
+ const item=I[inv.held()?.id];
  if(e.type===12&&e.echoWindup>0){toast('Shield raised — wait for the pulse');return;}
+ combatReady=clock+(item?.delay||.48);
  if(item?.type==='bow'){toast('Use to fire your bow');return;}
  const original=e.hp;armoryAttack.call(this,e,player);
  if(item?.damage){e.hp=original-item.damage;if(item.type==='hammer'){for(const other of this.list)if(other!==e&&other.hp>0&&!(other.type===12&&other.echoWindup>0)&&Math.hypot(other.x-e.x,other.y-e.y,other.z-e.z)<1.9){other.hp-=Math.ceil(item.damage*.35);other.hurt=.2;}}}

@@ -1,0 +1,19 @@
+name: Frontier global directory
+on:
+  push:
+    branches: ['frontier/global-directory']
+  pull_request:
+    paths: ['frontier/server/**','frontier/launcher/**','render.yaml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test frontier/server/*.test.mjs
+      - run: node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs'; const s=readFileSync('frontier/launcher/index.html','utf8'); writeFileSync('/tmp/frontier-check.js',s.split('<script>')[1].split('</script>')[0]);"
+      - run: node --check /tmp/frontier-check.js
